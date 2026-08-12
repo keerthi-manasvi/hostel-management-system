@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResidenceOS — Hostel Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0f14;--surface:#13161d;--surface2:#1a1e28;
+  --border:rgba(255,255,255,0.07);--accent:#c8a96e;--accent2:#7c6dd8;
+  --accent3:#4ecdc4;--danger:#e05c5c;--success:#5cb87a;--warn:#e09c5c;
+  --text:#e8e6e0;--muted:#6b7280;--card:#161922;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+/* SIDEBAR */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;transition:transform .3s ease}
+.logo{padding:28px 24px 20px;border-bottom:1px solid var(--border)}
+.logo-title{font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--accent);letter-spacing:.02em}
+.logo-sub{font-size:.65rem;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-top:2px}
+.nav{flex:1;padding:12px 0;overflow-y:auto}
+.nav-section{padding:16px 20px 6px;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;font-size:.82rem;color:var(--muted);transition:all .2s;border-left:2px solid transparent}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(200,169,110,.06)}
+.nav-item .icon{font-size:1rem;width:18px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:.6rem;padding:2px 6px;border-radius:10px;font-family:'JetBrains Mono',monospace}
+.sidebar-footer{padding:16px 20px;border-top:1px solid var(--border);font-size:.75rem;color:var(--muted)}
+.user-chip{display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:600;color:#fff}
+/* MAIN */
+.main{margin-left:240px;min-height:100vh;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;background:rgba(13,15,20,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between;z-index:50}
+.topbar-left{display:flex;align-items:center;gap:16px}
+.page-title{font-family:'DM Serif Display',serif;font-size:1.15rem;color:var(--text)}
+.breadcrumb{font-size:.72rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.topbar-right{display:flex;align-items:center;gap:14px}
+.btn{padding:8px 18px;border-radius:8px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:500;transition:all .2s}
+.btn-primary{background:var(--accent);color:#0d0f14}
+.btn-primary:hover{background:#d9ba7e;transform:translateY(-1px);box-shadow:0 4px 20px rgba(200,169,110,.3)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-sm{padding:5px 12px;font-size:.75rem}
+.btn-icon{padding:8px 12px;font-size:1rem;border-radius:10px}
+.db-status{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.08);color:var(--accent2);font-size:.78rem;background:rgba(78,205,196,.08)}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--success)}
+/* CONTENT */
+.content{flex:1;padding:32px}
+.page{display:none}
+.page.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;position:relative;overflow:hidden;transition:border-color .2s}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent-color,var(--accent))}
+.stat-card:hover{border-color:rgba(255,255,255,.15)}
+.stat-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.stat-val{font-family:'DM Serif Display',serif;font-size:2.2rem;color:var(--text);line-height:1.1;margin:6px 0 4px}
+.stat-meta{font-size:.72rem;color:var(--muted)}
+.stat-icon{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:2rem;opacity:.08}
+/* TABLE */
+.table-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow-x:auto;margin-bottom:24px}
+.table-header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border)}
+.table-title{font-size:.9rem;font-weight:600}
+.table-actions{display:flex;gap:10px;align-items:center}
+.search-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.78rem;width:200px;outline:none;transition:border-color .2s}
+.search-box:focus{border-color:var(--accent)}
+.search-box::placeholder{color:var(--muted)}
+table{width:100%;border-collapse:collapse}
+.table-card table{min-width:max-content}
+thead th{padding:11px 16px;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);text-align:left;border-bottom:1px solid var(--border);background:var(--surface)}
+tbody tr{border-bottom:1px solid var(--border);transition:background .15s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:rgba(255,255,255,.025)}
+tbody td{padding:12px 16px;font-size:.82rem;color:var(--text)}
+.mono{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--accent)}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:.68rem;font-weight:500;letter-spacing:.03em}
+.badge-green{background:rgba(92,184,122,.15);color:var(--success)}
+.badge-red{background:rgba(224,92,92,.15);color:var(--danger)}
+.badge-yellow{background:rgba(224,156,92,.15);color:var(--warn)}
+.badge-blue{background:rgba(124,109,216,.15);color:var(--accent2)}
+/* ROW ACTIONS */
+.row-actions{display:flex;gap:6px}
+.icon-btn{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--muted);transition:all .15s}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(200,169,110,.08)}
+.icon-btn.del:hover{border-color:var(--danger);color:var(--danger);background:rgba(224,92,92,.08)}
+/* LAYOUT */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;backdrop-filter:blur(4px);align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:540px;max-height:88vh;overflow-y:auto;padding:28px;animation:slideUp .25s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal-title{font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between}
+.modal-close{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:transparent;cursor:pointer;color:var(--muted);font-size:1rem;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{color:var(--danger)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:1/-1}
+label{font-size:.72rem;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+input,select,textarea{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.82rem;outline:none;transition:border-color .2s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+select option{background:var(--surface2)}
+textarea{resize:vertical;min-height:80px}
+.form-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--border)}
+/* DASHBOARD */
+.welcome-banner{background:linear-gradient(135deg,#1a1530 0%,#1e1a0f 100%);border:1px solid var(--border);border-radius:14px;padding:28px 32px;margin-bottom:24px;position:relative;overflow:hidden}
+.welcome-banner::after{content:'🏛';position:absolute;right:32px;top:50%;transform:translateY(-50%);font-size:4rem;opacity:.12}
+.welcome-title{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--accent)}
+.welcome-sub{color:var(--muted);font-size:.82rem;margin-top:6px}
+.meter{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.meter-fill{height:100%;border-radius:3px;transition:width .8s ease}
+.alert-item{display:flex;align-items:flex-start;gap:14px;padding:14px 18px;border-bottom:1px solid var(--border)}
+.alert-item:last-child{border-bottom:none}
+.alert-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.chart-area{background:var(--surface2);border-radius:10px;height:180px;position:relative;overflow:hidden}
+.chart-bars{display:flex;align-items:flex-end;gap:6px;height:120px;width:100%;padding:0 20px;position:absolute;bottom:20px}
+.chart-bar{flex:1;border-radius:4px 4px 0 0;background:linear-gradient(to top,var(--accent),rgba(200,169,110,.3));transition:height .6s ease;cursor:pointer;position:relative}
+.chart-bar:hover::after{content:attr(data-val);position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:.65rem;color:var(--accent);font-family:'JetBrains Mono',monospace;white-space:nowrap}
+/* CHIPS */
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.chip{padding:6px 14px;border-radius:20px;border:1px solid var(--border);font-size:.75rem;cursor:pointer;transition:all .15s;color:var(--muted)}
+.chip:hover,.chip.active{border-color:var(--accent);color:var(--accent);background:rgba(200,169,110,.08)}
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:.82rem;z-index:999;display:none;align-items:center;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,.4);max-width:300px}
+.toast.show{display:flex}
+.toast.success{border-color:var(--success)}
+.toast.error{border-color:var(--danger)}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+@media(max-width:900px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.two-col{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <div class="logo-title">ResidenceOS</div>
+    <div class="logo-sub">Hostel Management</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active" onclick="navigate('dashboard',this)"><span class="icon">⊞</span> Dashboard</div>
+    <div class="nav-section">Facilities</div>
+    <div class="nav-item" onclick="navigate('blocks',this)"><span class="icon">🏢</span> Blocks</div>
+    <div class="nav-item" onclick="navigate('rooms',this)"><span class="icon">🚪</span> Rooms</div>
+    <div class="nav-item" onclick="navigate('appliances',this)"><span class="icon">⚡</span> Appliances</div>
+    <div class="nav-section">People</div>
+    <div class="nav-item" onclick="navigate('students',this)"><span class="icon">🎓</span> Students</div>
+    <div class="nav-item" onclick="navigate('visitors',this)"><span class="icon">👥</span> Visitors</div>
+    <div class="nav-item" onclick="navigate('staff',this)"><span class="icon">🔧</span> Staff</div>
+    <div class="nav-section">Finance</div>
+    <div class="nav-item" onclick="navigate('billing',this)"><span class="icon">📄</span> Bills</div>
+    <div class="nav-item" onclick="navigate('payments',this)"><span class="icon">💳</span> Payments</div>
+    <div class="nav-item" onclick="navigate('usage',this)"><span class="icon">📊</span> Electricity Usage</div>
+    <div class="nav-section">Operations</div>
+    <div class="nav-item" onclick="navigate('complaints',this)"><span class="icon">📝</span> Complaints <span class="nav-badge" id="complaintBadge">0</span></div>
+    <div class="nav-item" onclick="navigate('leaves',this)"><span class="icon">✈️</span> Leave Requests</div>
+    <div class="nav-item" onclick="navigate('alerts',this)"><span class="icon">🔔</span> Alerts <span class="nav-badge" id="alertBadge">0</span></div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="avatar">AD</div>
+      <div>
+        <div style="font-size:.8rem;color:var(--text)">Admin User</div>
+        <div style="font-size:.68rem;color:var(--muted)">Super Admin</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="btn btn-ghost btn-icon" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <div>
+        <div class="page-title" id="pageTitle">Dashboard</div>
+        <div class="breadcrumb"><span>ResidenceOS</span><span>›</span><span id="pageBreadcrumb">Overview</span></div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="db-status"><span class="status-dot"></span> MySQL connected</div>
+      <div style="font-size:.72rem;color:var(--muted);font-family:'JetBrains Mono',monospace" id="clockEl"></div>
+      <button class="btn btn-primary" id="topAddBtn">+ Add Record</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="welcome-banner">
+        <div class="welcome-title">Good morning, Administrator</div>
+        <div class="welcome-sub" id="dashDate">Loading...</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card" style="--accent-color:#c8a96e"><div class="stat-label">Total Students</div><div class="stat-val" id="dash-students">—</div><div class="stat-meta">Enrolled residents</div><div class="stat-icon">🎓</div></div>
+        <div class="stat-card" style="--accent-color:#7c6dd8"><div class="stat-label">Total Rooms</div><div class="stat-val" id="dash-rooms">—</div><div class="stat-meta">Across all blocks</div><div class="stat-icon">🚪</div></div>
+        <div class="stat-card" style="--accent-color:#e05c5c"><div class="stat-label">Open Complaints</div><div class="stat-val" id="dash-complaints">—</div><div class="stat-meta">Pending resolution</div><div class="stat-icon">📝</div></div>
+        <div class="stat-card" style="--accent-color:#5cb87a"><div class="stat-label">Total Staff</div><div class="stat-val" id="dash-staff">—</div><div class="stat-meta">Maintenance team</div><div class="stat-icon">🔧</div></div>
+      </div>
+      <div class="two-col">
+        <div class="table-card">
+          <div class="table-header"><div class="table-title">Electricity Usage — This Week</div></div>
+          <div style="padding:20px">
+            <div class="chart-area"><div class="chart-bars" id="chartBars"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);margin-top:6px;padding:0 20px">
+              <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+            </div>
+          </div>
+        </div>
+        <div class="table-card">
+          <div class="table-header"><div class="table-title">Recent Alerts</div></div>
+          <div id="dashAlerts"><div style="padding:20px;color:var(--muted);font-size:.82rem">Loading...</div></div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="table-card">
+          <div class="table-header"><div class="table-title">Block Occupancy</div></div>
+          <div style="padding:18px;display:flex;flex-direction:column;gap:14px" id="dashBlocks">
+            <div style="color:var(--muted);font-size:.82rem">Loading...</div>
+          </div>
+        </div>
+        <div class="table-card">
+          <div class="table-header"><div class="table-title">Pending Leave Requests</div></div>
+          <table><thead><tr><th>Student</th><th>Dates</th><th>Status</th></tr></thead>
+          <tbody id="dashLeaves"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- BLOCKS -->
+    <div class="page" id="page-blocks">
+      <div class="table-card">
+        <div class="table-header"><div class="table-title">Hostel Blocks</div>
+          <div class="table-actions">
+            <input class="search-box" placeholder="🔍 Search blocks…" oninput="filterTable(this,'tblBlocks')">
+            <button class="btn btn-primary btn-sm" onclick="openAdd('block')">+ Add Block</button>
+          </div>
+        </div>
+        <table id="tblBlocks"><thead><tr><th>Block ID</th><th>Block Name</th><th>Warden</th><th>Actions</th></tr></thead>
+        <tbody id="bodyBlocks"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ROOMS -->
+    <div class="page" id="page-rooms">
+      <div class="table-card">
+        <div class="table-header"><div class="table-title">Rooms</div>
+          <div class="table-actions">
+            <input class="search-box" placeholder="🔍 Search rooms…" oninput="filterTable(this,'tblRooms')">
+            <button class="btn btn-primary btn-sm" onclick="openAdd('room')">+ Add Room</button>
+          </div>
+        </div>
+        <table id="tblRooms"><thead><tr><th>Room ID</th><th>Block</th><th>Floor</th><th>Capacity</th><th>Actions</th></tr></thead>
+        <tbody id="bodyRooms"></tbody></table>
+      </div>
+    </div>
+
+    <!-- STUDENTS -->
+    <div class="page" id="page-students">
+      <div class="table-card">
+        <div class="table-header"><div class="table-title">Students</div>
+          <div class="table-actions">
+            <input class="search-box" placeholder="🔍 Search students…" oninput="filterTable(this,'tblStudents')">
+            <button class="btn btn-primary btn-sm" onclick="openAdd('student')">+ Add Student</button>
+          </div>
+        </div>
+        <table id="tblStudents"><thead><tr><th>Reg. No.</th><th>Name</th><th>Dept</th><th>Year</th><th>Room</th><th>Phone</th><th>Email</th><th>Actions</th></tr></thead>
+        <tbody id="bodyStudents"></tbody></table>
+      </div>
+    </div>
+
+    <!-- VISITORS -->
+    <div class="page" id="page-visitors">
+      <div class="table-card">
+        <div class="table-header"><div class="table-title">Visitor Log</div>
+          <div class="table-actions">
+            <input class="search-box" placeholder="🔍 Search visitors…" oninput="filterTable(this,'tblVisitors')">
+            <button class="btn btn-primary btn-sm" onclick="openAdd('visitor')">+ Log Visitor</button>
+          </div>
+        </div>
+        <table id="tblVisitors"><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Visiting</th><th>In</th><th>Out</th><th>Purpose</th><th>Actions</th></tr></thead>
+        <tbody id="bodyVisitors"></tbody></table>
+      </div>
+    </div>
+
+    <!-- APPLIANCES -->
+    <div class="page" id="page-appliances">
+      <div class="table-card">
+        <div class="table-header"><div class="table-title">Appliances</div>
+          <div class="table-actions">
+            <input class="search-box" placeholder="🔍 Search appliances…" oninput="filterTable(this,'tblAppliances')">
+            <button class="btn btn-primary btn-sm" onclick="openAdd('appliance')">+ Add Appliance</button>
+          </div>
+        </div>
+        <table id="tblAppliances"><thead><tr><th>ID</th><th>Room</th><th>Type</th><th>Power (W)</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="bodyAppliances"></tbody></table>
+      </div>
+    </div>
+
+    <!-- USAGE -->
+    <div class="page" id="page-usage">
+      <div class="table-card">
+        <div class="table-header"><div class="table-title">Electricity Usage Records</div>
+          <div class="table-actions">
+            <input class="search-box" placeholder="🔍 Search usage…" oninput="filterTable(this,'tblUsage')">
+            <button class="btn btn-primary btn-sm" onclick="openAdd('usage')">+ Add Record</button>
+          </div>
+        </div>
+        <table id="tblUsage"><thead><tr><th>Usage ID</th><th>Appliance ID</th><th>Units (kWh)</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="bodyUsage"></tbody></table>
+      </div>
+    </div>
+
+    <!-- BILLING -->
+    <div class="page" id="page-billing">
+      <div class="table-card">
+        <div class="table-header"><div class="table-title">Bills</div>
+          <div class="table-actions">
+            <input class="search-box" placeholder="🔍 Search bills…" oninput="filterTable(this,'tblBills')">
+            <button class="btn btn-primary btn-sm" onclick="openAdd('bill')">+ Generate Bill</button>
+          </div>
+        </div>
+        <table id="tblBills"><thead><tr><th>Bill ID</th><th>Student Reg.</th><th>Month</th><th>Amount (₹)</th><th>Actions</th></tr></thead>
+        <tbody id="bodyBills"></tbody></table>
+      </div>
+    </div>
+
+    <!-- PAYMENTS -->
+    <div class="page" id="page-payments">
+      <div class="table-card">
+        <div class="table-header"><div class="table-title">Payment Records</div>
+          <div class="table-actions">
+            <input class="search-box" placeholder="🔍 Search payments…" oninput="filterTable(this,'tblPayments')">
+            <button class="btn btn-primary btn-sm" onclick="openAdd('payment')">+ Record Payment</button>
+          </div>
+        </div>
+        <table id="tblPayments"><thead><tr><th>Payment ID</th><th>Bill ID</th><th>Amount (₹)</th><th>Date</th><th>Mode</th><th>Actions</th></tr></thead>
+        <tbody id="bodyPayments"></tbody></table>
+      </div>
+    </div>
+
+    <!-- COMPLAINTS -->
+    <div class="page" id="page-complaints">
+      <div class="chip-row">
+        <div class="chip active" onclick="chipFilter(this,'all')">All</div>
+        <div class="chip" onclick="chipFilter(this,'Open')">Open</div>
+        <div class="chip" onclick="chipFilter(this,'In Progress')">In Progress</div>
+        <div class="chip" onclick="chipFilter(this,'Resolved')">Resolved</div>
+      </div>
+      <div class="table-card">
+        <div class="table-header"><div class="table-title">Complaints</div>
+          <div class="table-actions">
+            <input class="search-box" placeholder="🔍 Search complaints…" oninput="filterTable(this,'tblComplaints')">
+            <button class="btn btn-primary btn-sm" onclick="openAdd('complaint')">+ Add Complaint</button>
+          </div>
+        </div>
+        <table id="tblComplaints"><thead><tr><th>ID</th><th>Student</th><th>Category</th><th>Issue</th><th>Priority</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="bodyComplaints"></tbody></table>
+      </div>
+    </div>
+
+    <!-- STAFF -->
+    <div class="page" id="page-staff">
+      <div class="table-card">
+        <div class="table-header"><div class="table-title">Maintenance Staff</div>
+          <div class="table-actions">
+            <input class="search-box" placeholder="🔍 Search staff…" oninput="filterTable(this,'tblStaff')">
+            <button class="btn btn-primary btn-sm" onclick="openAdd('staff')">+ Add Staff</button>
+          </div>
+        </div>
+        <table id="tblStaff"><thead><tr><th>Staff ID</th><th>Name</th><th>Role</th><th>Phone</th><th>Shift</th><th>Actions</th></tr></thead>
+        <tbody id="bodyStaff"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="page" id="page-alerts">
+      <div class="table-card">
+        <div class="table-header"><div class="table-title">System Alerts</div>
+          <div class="table-actions">
+            <button class="btn btn-primary btn-sm" onclick="openAdd('alert')">+ Create Alert</button>
+          </div>
+        </div>
+        <table id="tblAlerts"><thead><tr><th>Alert ID</th><th>Room</th><th>Type</th><th>Message</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="bodyAlerts"></tbody></table>
+      </div>
+    </div>
+
+    <!-- LEAVES -->
+    <div class="page" id="page-leaves">
+      <div class="table-card">
+        <div class="table-header"><div class="table-title">Leave Requests</div>
+          <div class="table-actions">
+            <input class="search-box" placeholder="🔍 Search requests…" oninput="filterTable(this,'tblLeaves')">
+            <button class="btn btn-primary btn-sm" onclick="openAdd('leave')">+ New Request</button>
+          </div>
+        </div>
+        <table id="tblLeaves"><thead><tr><th>Leave ID</th><th>Student</th><th>From</th><th>To</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="bodyLeaves"></tbody></table>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- ═══════════ SINGLE SHARED MODAL ═══════════ -->
+<div class="modal-overlay" id="mainModal">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modalHeading">Add Record</span>
+      <button class="modal-close" onclick="closeMainModal()">×</button>
+    </div>
+    <div class="form-grid" id="modalFields"></div>
+    <div class="form-footer">
+      <button class="btn btn-ghost" onclick="closeMainModal()">Cancel</button>
+      <button class="btn btn-primary" id="modalSaveBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = "http://localhost:5000";
+const ge = id => document.getElementById(id);
+const gv = id => ge(id) ? ge(id).value.trim() : '';
+const sv = (id, v) => { if (ge(id)) ge(id).value = (v == null ? '' : v); };
+const esc = s => String(s == null ? '' : s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+
+/* ── TOAST ── */
+function toast(msg, type='success') {
+  ge('toastMsg').textContent = msg;
+  ge('toastIcon').textContent = type==='success' ? '✅' : '❌';
+  const t = ge('toast');
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast', 3000);
+}
+
+/* ── API HELPER ── */
+async function api(method, path, body) {
+  try {
+    const r = await fetch(API + path, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    return await r.json();
+  } catch (e) {
+    toast('Cannot reach server. Is it running?', 'error');
+    throw e;
+  }
+}
+
+/* ── CLOCK ── */
+setInterval(() => {
+  ge('clockEl').textContent = new Date().toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}, 1000);
+
+/* ── CHART ── */
+const barData = [42,58,71,65,88,55,47];
+barData.forEach((v,i) => {
+  const b = document.createElement('div');
+  b.className='chart-bar'; b.style.height='0'; b.setAttribute('data-val', v+' kWh');
+  ge('chartBars').appendChild(b);
+  setTimeout(() => b.style.height=(v*1.2)+'px', 200+i*80);
+});
+
+/* ── NAVIGATION ── */
+const TITLES = {
+  dashboard:'Dashboard', blocks:'Blocks', rooms:'Rooms', students:'Students',
+  visitors:'Visitor Log', appliances:'Appliances', usage:'Electricity Usage',
+  billing:'Billing', payments:'Payments', complaints:'Complaints',
+  staff:'Staff', alerts:'Alerts', leaves:'Leave Requests'
+};
+const PAGE_ADD = {
+  blocks:'block', rooms:'room', students:'student', visitors:'visitor',
+  appliances:'appliance', usage:'usage', billing:'bill', payments:'payment',
+  complaints:'complaint', staff:'staff', alerts:'alert', leaves:'leave'
+};
+
+function navigate(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  ge('page-'+page).classList.add('active');
+  if (el) el.classList.add('active');
+  ge('pageTitle').textContent = TITLES[page] || page;
+  ge('pageBreadcrumb').textContent = TITLES[page] || page;
+  if (window.innerWidth <= 900) ge('sidebar').classList.remove('open');
+}
+
+ge('topAddBtn').onclick = () => {
+  const active = document.querySelector('.page.active');
+  const id = active ? active.id.replace('page-','') : null;
+  if (id && PAGE_ADD[id]) openAdd(PAGE_ADD[id]);
+};
+
+/* ── TABLE FILTER ── */
+function filterTable(inp, tid) {
+  const q = inp.value.toLowerCase();
+  document.querySelectorAll('#'+tid+' tbody tr').forEach(r => {
+    r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+/* ── CHIP FILTER ── */
+function chipFilter(el, status) {
+  document.querySelectorAll('.chip-row .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('#bodyComplaints tr').forEach(r => {
+    r.style.display = (status==='all' || r.textContent.includes(status)) ? '' : 'none';
+  });
+}
+
+/* ═══════════════════════════════════════════
+   MODAL ENGINE
+   Each entity defines: fields[], getBody(), apiPath, pkField, loadFn
+═══════════════════════════════════════════ */
+
+let _currentEntity = null;
+let _editingId = null;
+
+function field(label, id, type='text', opts=null, full=false) {
+  return { label, id, type, opts, full };
+}
+
+const ENTITIES = {
+
+  block: {
+    title: 'Block',
+    pkField: 'Block_ID',
+    apiPath: '/blocks',
+    loadFn: 'loadBlocks',
+    fields: () => [
+      field('Block ID','f_block_id'),
+      field('Block Name','f_block_name'),
+      field('Warden Name','f_warden_name','text',null,true)
+    ],
+    getBody: () => ({
+      Block_ID: gv('f_block_id'),
+      Block_Name: gv('f_block_name'),
+      Warden_Name: gv('f_warden_name')
+    }),
+    fillEdit: (row) => {
+      sv('f_block_id', row.Block_ID);
+      sv('f_block_name', row.Block_Name);
+      sv('f_warden_name', row.Warden_Name);
+    }
+  },
+
+  room: {
+    title: 'Room',
+    pkField: 'Room_ID',
+    apiPath: '/rooms',
+    loadFn: 'loadRooms',
+    fields: () => [
+      field('Room ID','f_room_id'),
+      field('Block ID','f_room_block'),
+      field('Floor','f_room_floor','number'),
+      field('Capacity','f_room_cap','number')
+    ],
+    getBody: () => ({
+      Room_ID: gv('f_room_id'),
+      Block_ID: gv('f_room_block'),
+      Floor: gv('f_room_floor'),
+      Capacity: gv('f_room_cap')
+    }),
+    fillEdit: (row) => {
+      sv('f_room_id', row.Room_ID);
+      sv('f_room_block', row.Block_ID);
+      sv('f_room_floor', row.Floor);
+      sv('f_room_cap', row.Capacity);
+    }
+  },
+
+  student: {
+    title: 'Student',
+    pkField: 'Registration_Number',
+    apiPath: '/students',
+    loadFn: 'loadStudents',
+    fields: () => [
+      field('Registration No.','f_s_reg'),
+      field('Name','f_s_name'),
+      field('Department','f_s_dept','select',['CSE','ECE','MECH','CIVIL','IT','EEE']),
+      field('Year','f_s_year','select',['1','2','3','4']),
+      field('Phone','f_s_phone'),
+      field('Email','f_s_email','email'),
+      field('Room ID','f_s_room'),
+      field('Password','f_s_pass','password')
+    ],
+    getBody: () => ({
+      Registration_Number: gv('f_s_reg'),
+      Name: gv('f_s_name'),
+      Department: gv('f_s_dept'),
+      Year: gv('f_s_year'),
+      Phone: gv('f_s_phone'),
+      Email: gv('f_s_email'),
+      Room_ID: gv('f_s_room'),
+      Password: gv('f_s_pass')
+    }),
+    fillEdit: (row) => {
+      sv('f_s_reg', row.Registration_Number);
+      sv('f_s_name', row.Name);
+      sv('f_s_dept', row.Department);
+      sv('f_s_year', row.Year);
+      sv('f_s_phone', row.Phone);
+      sv('f_s_email', row.Email);
+      sv('f_s_room', row.Room_ID);
+      sv('f_s_pass', '');
+    }
+  },
+
+  visitor: {
+    title: 'Visitor',
+    pkField: 'Visitor_ID',
+    apiPath: '/visitors',
+    loadFn: 'loadVisitors',
+    fields: () => [
+      field('Visitor ID','f_v_id'),
+      field('Name','f_v_name'),
+      field('Phone','f_v_phone'),
+      field('Visiting (Reg. No.)','f_v_reg'),
+      field('In Time','f_v_in','time'),
+      field('Out Time','f_v_out','time'),
+      field('Purpose','f_v_purpose','select',['Family','Friend','Official','Medical','Other'],true)
+    ],
+    getBody: () => ({
+      Visitor_ID: gv('f_v_id'),
+      Name: gv('f_v_name'),
+      Phone: gv('f_v_phone'),
+      Registration_Number: gv('f_v_reg'),
+      In_Time: gv('f_v_in'),
+      Out_Time: gv('f_v_out'),
+      Purpose: gv('f_v_purpose')
+    }),
+    fillEdit: (row) => {
+      sv('f_v_id', row.Visitor_ID);
+      sv('f_v_name', row.Name);
+      sv('f_v_phone', row.Phone);
+      sv('f_v_reg', row.Registration_Number);
+      sv('f_v_in', row.In_Time);
+      sv('f_v_out', row.Out_Time);
+      sv('f_v_purpose', row.Purpose);
+    }
+  },
+
+  appliance: {
+    title: 'Appliance',
+    pkField: 'Appliance_ID',
+    apiPath: '/appliances',
+    loadFn: 'loadAppliances',
+    fields: () => [
+      field('Appliance ID','f_a_id'),
+      field('Room ID','f_a_room'),
+      field('Type','f_a_type','select',['Fan','Light','AC','Geyser']),
+      field('Power Rating (W)','f_a_power','number'),
+      field('Status','f_a_status','select',['ON','OFF'],true)
+    ],
+    getBody: () => ({
+      Appliance_ID: gv('f_a_id'),
+      Room_ID: gv('f_a_room'),
+      Type: gv('f_a_type'),
+      Power_Rating: gv('f_a_power'),
+      Status: gv('f_a_status')
+    }),
+    fillEdit: (row) => {
+      sv('f_a_id', row.Appliance_ID);
+      sv('f_a_room', row.Room_ID);
+      sv('f_a_type', row.Type);
+      sv('f_a_power', row.Power_Rating);
+      sv('f_a_status', row.Status);
+    }
+  },
+
+  usage: {
+    title: 'Usage Record',
+    pkField: 'Usage_ID',
+    apiPath: '/usage',
+    loadFn: 'loadUsage',
+    fields: () => [
+      field('Usage ID','f_u_id'),
+      field('Appliance ID','f_u_app'),
+      field('Units Used (kWh)','f_u_units','number'),
+      field('Usage Date','f_u_date','date')
+    ],
+    getBody: () => ({
+      Usage_ID: gv('f_u_id'),
+      Appliance_ID: gv('f_u_app'),
+      Units_Used: gv('f_u_units'),
+      Usage_Date: gv('f_u_date')
+    }),
+    fillEdit: (row) => {
+      sv('f_u_id', row.Usage_ID);
+      sv('f_u_app', row.Appliance_ID);
+      sv('f_u_units', row.Units_Used);
+      sv('f_u_date', row.Usage_Date ? row.Usage_Date.substring(0,10) : '');
+    }
+  },
+
+  bill: {
+    title: 'Bill',
+    pkField: 'Bill_ID',
+    apiPath: '/bills',
+    loadFn: 'loadBills',
+    fields: () => [
+      field('Bill ID','f_b_id'),
+      field('Student Reg. No.','f_b_reg'),
+      field('Month','f_b_month','select',['January','February','March','April','May','June','July','August','September','October','November','December']),
+      field('Total Amount (₹)','f_b_amount','number')
+    ],
+    getBody: () => ({
+      Bill_ID: gv('f_b_id'),
+      Registration_Number: gv('f_b_reg'),
+      Month: gv('f_b_month'),
+      Total_Amount: gv('f_b_amount')
+    }),
+    fillEdit: (row) => {
+      sv('f_b_id', row.Bill_ID);
+      sv('f_b_reg', row.Registration_Number);
+      sv('f_b_month', row.Month);
+      sv('f_b_amount', row.Total_Amount);
+    }
+  },
+
+  payment: {
+    title: 'Payment',
+    pkField: 'Payment_ID',
+    apiPath: '/payments',
+    loadFn: 'loadPayments',
+    fields: () => [
+      field('Payment ID','f_p_id'),
+      field('Bill ID','f_p_bill'),
+      field('Amount (₹)','f_p_amount','number'),
+      field('Payment Date','f_p_date','date'),
+      field('Payment Mode','f_p_mode','select',['UPI','Cash','NEFT','Card','Cheque'],true)
+    ],
+    getBody: () => ({
+      Payment_ID: gv('f_p_id'),
+      Bill_ID: gv('f_p_bill'),
+      Amount: gv('f_p_amount'),
+      Payment_Date: gv('f_p_date'),
+      Payment_Mode: gv('f_p_mode')
+    }),
+    fillEdit: (row) => {
+      sv('f_p_id', row.Payment_ID);
+      sv('f_p_bill', row.Bill_ID);
+      sv('f_p_amount', row.Amount);
+      sv('f_p_date', row.Payment_Date ? row.Payment_Date.substring(0,10) : '');
+      sv('f_p_mode', row.Payment_Mode);
+    }
+  },
+
+  complaint: {
+    title: 'Complaint',
+    pkField: 'Complaint_ID',
+    apiPath: '/complaints',
+    loadFn: 'loadComplaints',
+    fields: () => [
+      field('Complaint ID','f_c_id'),
+      field('Student Reg. No.','f_c_reg'),
+      field('Category','f_c_cat','select',['Plumbing','Electrical','Housekeeping','Network','Furniture','Other']),
+      field('Priority','f_c_pri','select',['High','Medium','Low']),
+      field('Status','f_c_status','select',['Open','In Progress','Resolved']),
+      field('Date','f_c_date','date'),
+      field('Issue Description','f_c_issue','textarea',null,true)
+    ],
+    getBody: () => ({
+      Complaint_ID: gv('f_c_id'),
+      Registration_Number: gv('f_c_reg'),
+      Category: gv('f_c_cat'),
+      Priority: gv('f_c_pri'),
+      Status: gv('f_c_status'),
+      Complaint_Date: gv('f_c_date'),
+      Issue: gv('f_c_issue')
+    }),
+    fillEdit: (row) => {
+      sv('f_c_id', row.Complaint_ID);
+      sv('f_c_reg', row.Registration_Number);
+      sv('f_c_cat', row.Category);
+      sv('f_c_pri', row.Priority);
+      sv('f_c_status', row.Status);
+      sv('f_c_date', row.Complaint_Date ? row.Complaint_Date.substring(0,10) : '');
+      sv('f_c_issue', row.Issue);
+    }
+  },
+
+  staff: {
+    title: 'Staff',
+    pkField: 'Staff_ID',
+    apiPath: '/staff',
+    loadFn: 'loadStaff',
+    fields: () => [
+      field('Staff ID','f_st_id'),
+      field('Name','f_st_name'),
+      field('Role','f_st_role'),
+      field('Phone','f_st_phone'),
+      field('Shift','f_st_shift','select',['Morning','Evening','Night'],true)
+    ],
+    getBody: () => ({
+      Staff_ID: gv('f_st_id'),
+      Name: gv('f_st_name'),
+      Role: gv('f_st_role'),
+      Phone: gv('f_st_phone'),
+      Shift: gv('f_st_shift')
+    }),
+    fillEdit: (row) => {
+      sv('f_st_id', row.Staff_ID);
+      sv('f_st_name', row.Name);
+      sv('f_st_role', row.Role);
+      sv('f_st_phone', row.Phone);
+      sv('f_st_shift', row.Shift);
+    }
+  },
+
+  alert: {
+    title: 'Alert',
+    pkField: 'Alert_ID',
+    apiPath: '/alerts',
+    loadFn: 'loadAlerts',
+    fields: () => [
+      field('Alert ID','f_al_id'),
+      field('Room ID','f_al_room'),
+      field('Alert Type','f_al_type','select',['Electricity','Security','Maintenance','Water','Fire']),
+      field('Status','f_al_status','select',['Active','Acknowledged','Resolved']),
+      field('Date & Time','f_al_date','datetime-local',null,true),
+      field('Message','f_al_msg','textarea',null,true)
+    ],
+    getBody: () => ({
+      Alert_ID: gv('f_al_id'),
+      Room_ID: gv('f_al_room'),
+      Alert_Type: gv('f_al_type'),
+      Status: gv('f_al_status'),
+      Alert_Date: gv('f_al_date'),
+      Message: gv('f_al_msg')
+    }),
+    fillEdit: (row) => {
+      sv('f_al_id', row.Alert_ID);
+      sv('f_al_room', row.Room_ID);
+      sv('f_al_type', row.Alert_Type);
+      sv('f_al_status', row.Status);
+      sv('f_al_date', row.Alert_Date ? row.Alert_Date.substring(0,16) : '');
+      sv('f_al_msg', row.Message);
+    }
+  },
+
+  leave: {
+    title: 'Leave Request',
+    pkField: 'Leave_ID',
+    apiPath: '/leaves',
+    loadFn: 'loadLeaves',
+    fields: () => [
+      field('Leave ID','f_l_id'),
+      field('Student Reg. No.','f_l_reg'),
+      field('From Date','f_l_from','date'),
+      field('To Date','f_l_to','date'),
+      field('Status','f_l_status','select',['Pending','Approved','Rejected']),
+      field('Reason','f_l_reason','textarea',null,true)
+    ],
+    getBody: () => ({
+      Leave_ID: gv('f_l_id'),
+      Registration_Number: gv('f_l_reg'),
+      From_Date: gv('f_l_from'),
+      To_Date: gv('f_l_to'),
+      Status: gv('f_l_status'),
+      Reason: gv('f_l_reason')
+    }),
+    fillEdit: (row) => {
+      sv('f_l_id', row.Leave_ID);
+      sv('f_l_reg', row.Registration_Number);
+      sv('f_l_from', row.From_Date ? row.From_Date.substring(0,10) : '');
+      sv('f_l_to', row.To_Date ? row.To_Date.substring(0,10) : '');
+      sv('f_l_status', row.Status);
+      sv('f_l_reason', row.Reason);
+    }
+  }
+};
+
+/* ── RENDER MODAL FIELDS ── */
+function renderFields(entityKey, isEdit) {
+  const entity = ENTITIES[entityKey];
+  const container = ge('modalFields');
+  container.innerHTML = '';
+  entity.fields().forEach(f => {
+    const div = document.createElement('div');
+    div.className = 'form-group' + (f.full ? ' full' : '');
+    const lbl = document.createElement('label');
+    lbl.textContent = f.label;
+    div.appendChild(lbl);
+
+    let el;
+    if (f.type === 'select' && f.opts) {
+      el = document.createElement('select');
+      f.opts.forEach(o => {
+        const opt = document.createElement('option');
+        opt.value = o; opt.textContent = o;
+        el.appendChild(opt);
+      });
+    } else if (f.type === 'textarea') {
+      el = document.createElement('textarea');
+      el.placeholder = f.label;
+    } else {
+      el = document.createElement('input');
+      el.type = f.type;
+      el.placeholder = f.label;
+    }
+    el.id = f.id;
+
+    // Disable PK field on edit
+    const pkFieldId = entity.fields().find(x => x.id === f.id && entity.getBody()[Object.keys(entity.getBody())[0]] !== undefined);
+    // Simpler: disable the first field (PK) on edit
+    div.appendChild(el);
+    container.appendChild(div);
+  });
+  // Disable the PK field (first field) on edit
+  if (isEdit) {
+    const firstId = entity.fields()[0].id;
+    if (ge(firstId)) ge(firstId).disabled = true;
+  }
+}
+
+/* ── OPEN ADD ── */
+function openAdd(entityKey) {
+  _currentEntity = entityKey;
+  _editingId = null;
+  const entity = ENTITIES[entityKey];
+  ge('modalHeading').textContent = 'Add ' + entity.title;
+  ge('modalSaveBtn').textContent = 'Save';
+  renderFields(entityKey, false);
+  ge('mainModal').classList.add('open');
+}
+
+/* ── OPEN EDIT ── */
+function openEdit(entityKey, row) {
+  _currentEntity = entityKey;
+  _editingId = row[ENTITIES[entityKey].pkField];
+  const entity = ENTITIES[entityKey];
+  ge('modalHeading').textContent = 'Edit ' + entity.title;
+  ge('modalSaveBtn').textContent = 'Update';
+  renderFields(entityKey, true);
+  entity.fillEdit(row);
+  ge('mainModal').classList.add('open');
+}
+
+/* ── CLOSE MODAL ── */
+function closeMainModal() {
+  ge('mainModal').classList.remove('open');
+  _currentEntity = null;
+  _editingId = null;
+}
+ge('mainModal').addEventListener('click', e => { if (e.target === ge('mainModal')) closeMainModal(); });
+
+/* ── SAVE (called by Save button) ── */
+ge('modalSaveBtn').onclick = async () => {
+  if (!_currentEntity) return;
+  const entity = ENTITIES[_currentEntity];
+  const body = entity.getBody();
+  const pk = body[entity.pkField];
+
+  try {
+    if (_editingId != null) {
+      // PUT — update
+      const res = await api('PUT', `${entity.apiPath}/${_editingId}`, body);
+      if (res.error) return toast('DB error: ' + res.error, 'error');
+      toast(entity.title + ' updated!');
+    } else {
+      // POST — insert
+      if (!pk) return toast('Please fill the ID field', 'error');
+      const res = await api('POST', entity.apiPath, body);
+      if (res.error) return toast('DB error: ' + res.error, 'error');
+      toast(entity.title + ' added!');
+    }
+    closeMainModal();
+    window[entity.loadFn]();           // refresh table
+  } catch (e) { /* handled in api() */ }
+};
+
+/* ── DELETE HELPER ── */
+async function deleteRow(entityKey, id, loadFn) {
+  if (!confirm('Delete this record?')) return;
+  try {
+    const entity = ENTITIES[entityKey];
+    const res = await api('DELETE', `${entity.apiPath}/${id}`);
+    if (res.error) return toast('DB error: ' + res.error, 'error');
+    toast('Record deleted.');
+    window[loadFn]();
+  } catch (e) { /* handled */ }
+}
+
+/* ── ACTION BUTTONS HTML ── */
+function actions(entityKey, id, row) {
+  const rowJson = JSON.stringify(row).replace(/"/g, '&quot;');
+  return `<div class="row-actions">
+    <button class="icon-btn" title="Edit" onclick='openEdit("${entityKey}", ${JSON.stringify(row).replace(/'/g,"&#39;")})'>✏️</button>
+    <button class="icon-btn del" title="Delete" onclick="deleteRow('${entityKey}','${id}','${ENTITIES[entityKey].loadFn}')">🗑</button>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════
+   LOAD FUNCTIONS
+═══════════════════════════════════════════ */
+
+async function loadBlocks() {
+  try {
+    const data = await api('GET', '/blocks');
+    ge('bodyBlocks').innerHTML = data.map(r => `<tr>
+      <td>${r.Block_ID}</td><td>${r.Block_Name}</td><td>${r.Warden_Name}</td>
+      <td>${actions('block', r.Block_ID, r)}</td>
+    </tr>`).join('');
+  } catch(e){}
+}
+
+async function loadRooms() {
+  try {
+    const data = await api('GET', '/rooms');
+    ge('bodyRooms').innerHTML = data.map(r => `<tr>
+      <td class="mono">${r.Room_ID}</td><td>${r.Block_ID}</td><td>${r.Floor}</td><td>${r.Capacity}</td>
+      <td>${actions('room', r.Room_ID, r)}</td>
+    </tr>`).join('');
+  } catch(e){}
+}
+
+async function loadStudents() {
+  try {
+    const data = await api('GET', '/students');
+    ge('bodyStudents').innerHTML = data.map(r => `<tr>
+      <td class="mono">${r.Registration_Number}</td><td>${r.Name}</td><td>${r.Department}</td>
+      <td>${r.Year}</td><td class="mono">${r.Room_ID}</td><td>${r.Phone}</td><td>${r.Email}</td>
+      <td>${actions('student', r.Registration_Number, r)}</td>
+    </tr>`).join('');
+  } catch(e){}
+}
+
+async function loadVisitors() {
+  try {
+    const data = await api('GET', '/visitors');
+    ge('bodyVisitors').innerHTML = data.map(r => `<tr>
+      <td>${r.Visitor_ID}</td><td>${r.Name}</td><td>${r.Phone}</td>
+      <td class="mono">${r.Registration_Number}</td><td>${r.In_Time||'-'}</td>
+      <td>${r.Out_Time||'-'}</td><td>${r.Purpose}</td>
+      <td>${actions('visitor', r.Visitor_ID, r)}</td>
+    </tr>`).join('');
+  } catch(e){}
+}
+
+async function loadAppliances() {
+  try {
+    const data = await api('GET', '/appliances');
+    ge('bodyAppliances').innerHTML = data.map(r => `<tr>
+      <td>${r.Appliance_ID}</td><td class="mono">${r.Room_ID}</td><td>${r.Type}</td>
+      <td>${r.Power_Rating}</td><td>${r.Status}</td>
+      <td>${actions('appliance', r.Appliance_ID, r)}</td>
+    </tr>`).join('');
+  } catch(e){}
+}
+
+async function loadUsage() {
+  try {
+    const data = await api('GET', '/usage');
+    ge('bodyUsage').innerHTML = data.map(r => `<tr>
+      <td>${r.Usage_ID}</td><td>${r.Appliance_ID}</td><td>${r.Units_Used}</td>
+      <td>${r.Usage_Date ? r.Usage_Date.substring(0,10) : ''}</td>
+      <td>${actions('usage', r.Usage_ID, r)}</td>
+    </tr>`).join('');
+  } catch(e){}
+}
+
+async function loadBills() {
+  try {
+    const data = await api('GET', '/bills');
+    ge('bodyBills').innerHTML = data.map(r => `<tr>
+      <td>${r.Bill_ID}</td><td class="mono">${r.Registration_Number}</td>
+      <td>${r.Month}</td><td>₹${r.Total_Amount}</td>
+      <td>${actions('bill', r.Bill_ID, r)}</td>
+    </tr>`).join('');
+  } catch(e){}
+}
+
+async function loadPayments() {
+  try {
+    const data = await api('GET', '/payments');
+    ge('bodyPayments').innerHTML = data.map(r => `<tr>
+      <td>${r.Payment_ID}</td><td>${r.Bill_ID}</td><td>₹${r.Amount}</td>
+      <td>${r.Payment_Date ? r.Payment_Date.substring(0,10) : ''}</td><td>${r.Payment_Mode}</td>
+      <td>${actions('payment', r.Payment_ID, r)}</td>
+    </tr>`).join('');
+  } catch(e){}
+}
+
+async function loadComplaints() {
+  try {
+    const data = await api('GET', '/complaints');
+    ge('bodyComplaints').innerHTML = data.map(r => {
+      const pb = r.Priority==='High'?'badge-red':r.Priority==='Medium'?'badge-yellow':'badge-green';
+      const sb = r.Status==='Open'?'badge-red':r.Status==='In Progress'?'badge-yellow':'badge-green';
+      return `<tr>
+        <td>${r.Complaint_ID}</td><td class="mono">${r.Registration_Number}</td>
+        <td>${r.Category}</td><td>${r.Issue}</td>
+        <td><span class="badge ${pb}">${r.Priority}</span></td>
+        <td><span class="badge ${sb}">${r.Status}</span></td>
+        <td>${r.Complaint_Date ? r.Complaint_Date.substring(0,10) : ''}</td>
+        <td>${actions('complaint', r.Complaint_ID, r)}</td>
+      </tr>`;
+    }).join('');
+    const open = data.filter(r => r.Status==='Open').length;
+    ge('complaintBadge').textContent = open;
+    ge('dash-complaints').textContent = open;
+  } catch(e){}
+}
+
+async function loadStaff() {
+  try {
+    const data = await api('GET', '/staff');
+    ge('bodyStaff').innerHTML = data.map(r => `<tr>
+      <td>${r.Staff_ID}</td><td>${r.Name}</td><td>${r.Role}</td><td>${r.Phone}</td><td>${r.Shift}</td>
+      <td>${actions('staff', r.Staff_ID, r)}</td>
+    </tr>`).join('');
+    ge('dash-staff').textContent = data.length;
+  } catch(e){}
+}
+
+async function loadAlerts() {
+  try {
+    const data = await api('GET', '/alerts');
+    ge('bodyAlerts').innerHTML = data.map(r => {
+      const col = r.Status==='Active'?'var(--danger)':r.Status==='Resolved'?'var(--success)':'var(--warn)';
+      return `<tr>
+        <td>${r.Alert_ID}</td><td class="mono">${r.Room_ID}</td><td>${r.Alert_Type}</td>
+        <td>${r.Message}</td><td>${r.Alert_Date ? r.Alert_Date.substring(0,10) : ''}</td>
+        <td style="color:${col}">${r.Status}</td>
+        <td>${actions('alert', r.Alert_ID, r)}</td>
+      </tr>`;
+    }).join('');
+    const active = data.filter(r => r.Status==='Active').length;
+    ge('alertBadge').textContent = active;
+
+    // Dashboard recent alerts
+    const recent = data.slice(0,3);
+    ge('dashAlerts').innerHTML = recent.length ? recent.map(r => {
+      const col = r.Status==='Active'?'var(--danger)':r.Status==='Resolved'?'var(--success)':'var(--warn)';
+      const bc = r.Status==='Active'?'badge-red':r.Status==='Resolved'?'badge-green':'badge-yellow';
+      return `<div class="alert-item">
+        <div class="alert-dot" style="background:${col}"></div>
+        <div><div style="font-size:.82rem">${r.Message}</div>
+        <div style="font-size:.7rem;color:var(--muted)">Room ${r.Room_ID} · ${r.Alert_Type}</div></div>
+        <span class="badge ${bc}" style="margin-left:auto;flex-shrink:0">${r.Status}</span>
+      </div>`;
+    }).join('') : '<div style="padding:18px;color:var(--muted);font-size:.82rem">No alerts</div>';
+  } catch(e){}
+}
+
+async function loadLeaves() {
+  try {
+    const data = await api('GET', '/leaves');
+    ge('bodyLeaves').innerHTML = data.map(r => {
+      const col = r.Status==='Approved'?'var(--success)':r.Status==='Rejected'?'var(--danger)':'var(--warn)';
+      return `<tr>
+        <td>${r.Leave_ID}</td><td class="mono">${r.Registration_Number}</td>
+        <td>${r.From_Date ? r.From_Date.substring(0,10) : ''}</td>
+        <td>${r.To_Date ? r.To_Date.substring(0,10) : ''}</td>
+        <td>${r.Reason}</td>
+        <td style="color:${col}">${r.Status}</td>
+        <td>${actions('leave', r.Leave_ID, r)}</td>
+      </tr>`;
+    }).join('');
+
+    // Dashboard pending leaves
+    const pending = data.filter(r => r.Status==='Pending');
+    ge('dashLeaves').innerHTML = pending.slice(0,5).map(r => `<tr>
+      <td>${r.Registration_Number}</td>
+      <td style="font-size:.75rem;color:var(--muted)">${r.From_Date?r.From_Date.substring(0,10):''} – ${r.To_Date?r.To_Date.substring(0,10):''}</td>
+      <td><span class="badge badge-yellow">Pending</span></td>
+    </tr>`).join('') || '<tr><td colspan="3" style="color:var(--muted);font-size:.82rem;padding:12px 16px">No pending requests</td></tr>';
+  } catch(e){}
+}
+
+/* ── DASHBOARD STATS ── */
+async function loadDashStats() {
+  try {
+    const res = await api('GET', '/stats');
+    ge('dash-students').textContent = res.students;
+    ge('dash-rooms').textContent = res.rooms;
+    // complaints & staff updated by their loaders
+  } catch(e){}
+}
+
+/* ── DASHBOARD BLOCKS ── */
+async function loadDashBlocks() {
+  try {
+    const data = await api('GET', '/blocks');
+    ge('dashBlocks').innerHTML = data.map(b => `
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:6px">
+          <span>${b.Block_Name} — Warden: ${b.Warden_Name}</span>
+        </div>
+        <div class="meter"><div class="meter-fill" style="width:70%;background:var(--accent)"></div></div>
+      </div>`).join('') || '<div style="color:var(--muted);font-size:.82rem">No blocks found</div>';
+  } catch(e){}
+}
+
+/* ── DASHBOARD DATE ── */
+ge('dashDate').textContent = "Here's what's happening at your hostel today — " +
+  new Date().toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+/* ── INITIAL LOAD ── */
+loadDashStats();
+loadDashBlocks();
+loadBlocks();
+loadRooms();
+loadStudents();
+loadVisitors();
+loadAppliances();
+loadUsage();
+loadBills();
+loadPayments();
+loadComplaints();
+loadStaff();
+loadAlerts();
+loadLeaves();
+</script>
+</body>
+</html>
