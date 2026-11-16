@@ -1,1229 +1,2554 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ResidenceOS — Hostel Management System</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#0d0f14;--surface:#13161d;--surface2:#1a1e28;
-  --border:rgba(255,255,255,0.07);--accent:#c8a96e;--accent2:#7c6dd8;
-  --accent3:#4ecdc4;--danger:#e05c5c;--success:#5cb87a;--warn:#e09c5c;
-  --text:#e8e6e0;--muted:#6b7280;--card:#161922;
-}
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
-/* SIDEBAR */
-.sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;transition:transform .3s ease}
-.logo{padding:28px 24px 20px;border-bottom:1px solid var(--border)}
-.logo-title{font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--accent);letter-spacing:.02em}
-.logo-sub{font-size:.65rem;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-top:2px}
-.nav{flex:1;padding:12px 0;overflow-y:auto}
-.nav-section{padding:16px 20px 6px;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
-.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;font-size:.82rem;color:var(--muted);transition:all .2s;border-left:2px solid transparent}
-.nav-item:hover{color:var(--text);background:rgba(255,255,255,.03)}
-.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(200,169,110,.06)}
-.nav-item .icon{font-size:1rem;width:18px;text-align:center}
-.nav-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:.6rem;padding:2px 6px;border-radius:10px;font-family:'JetBrains Mono',monospace}
-.sidebar-footer{padding:16px 20px;border-top:1px solid var(--border);font-size:.75rem;color:var(--muted)}
-.user-chip{display:flex;align-items:center;gap:10px}
-.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:600;color:#fff}
-/* MAIN */
-.main{margin-left:240px;min-height:100vh;display:flex;flex-direction:column}
-.topbar{position:sticky;top:0;background:rgba(13,15,20,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between;z-index:50}
-.topbar-left{display:flex;align-items:center;gap:16px}
-.page-title{font-family:'DM Serif Display',serif;font-size:1.15rem;color:var(--text)}
-.breadcrumb{font-size:.72rem;color:var(--muted);display:flex;align-items:center;gap:6px}
-.topbar-right{display:flex;align-items:center;gap:14px}
-.btn{padding:8px 18px;border-radius:8px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:500;transition:all .2s}
-.btn-primary{background:var(--accent);color:#0d0f14}
-.btn-primary:hover{background:#d9ba7e;transform:translateY(-1px);box-shadow:0 4px 20px rgba(200,169,110,.3)}
-.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
-.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
-.btn-sm{padding:5px 12px;font-size:.75rem}
-.btn-icon{padding:8px 12px;font-size:1rem;border-radius:10px}
-.db-status{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.08);color:var(--accent2);font-size:.78rem;background:rgba(78,205,196,.08)}
-.status-dot{width:8px;height:8px;border-radius:50%;background:var(--success)}
-/* CONTENT */
-.content{flex:1;padding:32px}
-.page{display:none}
-.page.active{display:block;animation:fadeIn .3s ease}
-@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-/* STATS */
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px}
-.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;position:relative;overflow:hidden;transition:border-color .2s}
-.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent-color,var(--accent))}
-.stat-card:hover{border-color:rgba(255,255,255,.15)}
-.stat-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
-.stat-val{font-family:'DM Serif Display',serif;font-size:2.2rem;color:var(--text);line-height:1.1;margin:6px 0 4px}
-.stat-meta{font-size:.72rem;color:var(--muted)}
-.stat-icon{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:2rem;opacity:.08}
-/* TABLE */
-.table-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow-x:auto;margin-bottom:24px}
-.table-header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border)}
-.table-title{font-size:.9rem;font-weight:600}
-.table-actions{display:flex;gap:10px;align-items:center}
-.search-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.78rem;width:200px;outline:none;transition:border-color .2s}
-.search-box:focus{border-color:var(--accent)}
-.search-box::placeholder{color:var(--muted)}
-table{width:100%;border-collapse:collapse}
-.table-card table{min-width:max-content}
-thead th{padding:11px 16px;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);text-align:left;border-bottom:1px solid var(--border);background:var(--surface)}
-tbody tr{border-bottom:1px solid var(--border);transition:background .15s}
-tbody tr:last-child{border-bottom:none}
-tbody tr:hover{background:rgba(255,255,255,.025)}
-tbody td{padding:12px 16px;font-size:.82rem;color:var(--text)}
-.mono{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--accent)}
-/* BADGES */
-.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:.68rem;font-weight:500;letter-spacing:.03em}
-.badge-green{background:rgba(92,184,122,.15);color:var(--success)}
-.badge-red{background:rgba(224,92,92,.15);color:var(--danger)}
-.badge-yellow{background:rgba(224,156,92,.15);color:var(--warn)}
-.badge-blue{background:rgba(124,109,216,.15);color:var(--accent2)}
-/* ROW ACTIONS */
-.row-actions{display:flex;gap:6px}
-.icon-btn{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--muted);transition:all .15s}
-.icon-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(200,169,110,.08)}
-.icon-btn.del:hover{border-color:var(--danger);color:var(--danger);background:rgba(224,92,92,.08)}
-/* LAYOUT */
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-/* MODAL */
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;backdrop-filter:blur(4px);align-items:center;justify-content:center}
-.modal-overlay.open{display:flex}
-.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:540px;max-height:88vh;overflow-y:auto;padding:28px;animation:slideUp .25s ease}
-@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-.modal-title{font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between}
-.modal-close{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:transparent;cursor:pointer;color:var(--muted);font-size:1rem;display:flex;align-items:center;justify-content:center}
-.modal-close:hover{color:var(--danger)}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.form-group{display:flex;flex-direction:column;gap:6px}
-.form-group.full{grid-column:1/-1}
-label{font-size:.72rem;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
-input,select,textarea{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.82rem;outline:none;transition:border-color .2s;width:100%}
-input:focus,select:focus,textarea:focus{border-color:var(--accent)}
-select option{background:var(--surface2)}
-textarea{resize:vertical;min-height:80px}
-.form-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--border)}
-/* DASHBOARD */
-.welcome-banner{background:linear-gradient(135deg,#1a1530 0%,#1e1a0f 100%);border:1px solid var(--border);border-radius:14px;padding:28px 32px;margin-bottom:24px;position:relative;overflow:hidden}
-.welcome-banner::after{content:'🏛';position:absolute;right:32px;top:50%;transform:translateY(-50%);font-size:4rem;opacity:.12}
-.welcome-title{font-family:'DM Serif Display',serif;font-size:1.6rem;color:var(--accent)}
-.welcome-sub{color:var(--muted);font-size:.82rem;margin-top:6px}
-.meter{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
-.meter-fill{height:100%;border-radius:3px;transition:width .8s ease}
-.alert-item{display:flex;align-items:flex-start;gap:14px;padding:14px 18px;border-bottom:1px solid var(--border)}
-.alert-item:last-child{border-bottom:none}
-.alert-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
-.chart-area{background:var(--surface2);border-radius:10px;height:180px;position:relative;overflow:hidden}
-.chart-bars{display:flex;align-items:flex-end;gap:6px;height:120px;width:100%;padding:0 20px;position:absolute;bottom:20px}
-.chart-bar{flex:1;border-radius:4px 4px 0 0;background:linear-gradient(to top,var(--accent),rgba(200,169,110,.3));transition:height .6s ease;cursor:pointer;position:relative}
-.chart-bar:hover::after{content:attr(data-val);position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:.65rem;color:var(--accent);font-family:'JetBrains Mono',monospace;white-space:nowrap}
-/* CHIPS */
-.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
-.chip{padding:6px 14px;border-radius:20px;border:1px solid var(--border);font-size:.75rem;cursor:pointer;transition:all .15s;color:var(--muted)}
-.chip:hover,.chip.active{border-color:var(--accent);color:var(--accent);background:rgba(200,169,110,.08)}
-/* TOAST */
-.toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 18px;font-size:.82rem;z-index:999;display:none;align-items:center;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,.4);max-width:300px}
-.toast.show{display:flex}
-.toast.success{border-color:var(--success)}
-.toast.error{border-color:var(--danger)}
-::-webkit-scrollbar{width:5px;height:5px}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
-@media(max-width:900px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.two-col{grid-template-columns:1fr}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResidenceOS — Hostel Management System</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              navy: '#1E3A8A',
+              navyDark: '#162B66',
+              coral: '#EB6A6A',
+              coralHover: '#DC5656',
+              canvas: '#F8F9FC',
+            }
+          },
+          boxShadow: {
+            'card': '0 1px 3px rgba(15, 23, 42, 0.03), 0 1px 2px rgba(15, 23, 42, 0.02)',
+            'card-hover': '0 10px 25px -5px rgba(30, 58, 138, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.03)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F8F9FC;
+      color: #1E293B;
+      -webkit-font-smoothing: antialiased;
+    }
+    .page-section {
+      display: none;
+    }
+    .page-section.active {
+      display: block;
+      animation: fadeSlideIn 0.22s ease-out;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
 
-<!-- TOAST -->
-<div class="toast" id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
-
-<!-- SIDEBAR -->
-<aside class="sidebar" id="sidebar">
-  <div class="logo">
-    <div class="logo-title">ResidenceOS</div>
-    <div class="logo-sub">Hostel Management</div>
-  </div>
-  <nav class="nav">
-    <div class="nav-section">Overview</div>
-    <div class="nav-item active" onclick="navigate('dashboard',this)"><span class="icon">⊞</span> Dashboard</div>
-    <div class="nav-section">Facilities</div>
-    <div class="nav-item" onclick="navigate('blocks',this)"><span class="icon">🏢</span> Blocks</div>
-    <div class="nav-item" onclick="navigate('rooms',this)"><span class="icon">🚪</span> Rooms</div>
-    <div class="nav-item" onclick="navigate('appliances',this)"><span class="icon">⚡</span> Appliances</div>
-    <div class="nav-section">People</div>
-    <div class="nav-item" onclick="navigate('students',this)"><span class="icon">🎓</span> Students</div>
-    <div class="nav-item" onclick="navigate('visitors',this)"><span class="icon">👥</span> Visitors</div>
-    <div class="nav-item" onclick="navigate('staff',this)"><span class="icon">🔧</span> Staff</div>
-    <div class="nav-section">Finance</div>
-    <div class="nav-item" onclick="navigate('billing',this)"><span class="icon">📄</span> Bills</div>
-    <div class="nav-item" onclick="navigate('payments',this)"><span class="icon">💳</span> Payments</div>
-    <div class="nav-item" onclick="navigate('usage',this)"><span class="icon">📊</span> Electricity Usage</div>
-    <div class="nav-section">Operations</div>
-    <div class="nav-item" onclick="navigate('complaints',this)"><span class="icon">📝</span> Complaints <span class="nav-badge" id="complaintBadge">0</span></div>
-    <div class="nav-item" onclick="navigate('leaves',this)"><span class="icon">✈️</span> Leave Requests</div>
-    <div class="nav-item" onclick="navigate('alerts',this)"><span class="icon">🔔</span> Alerts <span class="nav-badge" id="alertBadge">0</span></div>
-  </nav>
-  <div class="sidebar-footer">
-    <div class="user-chip">
-      <div class="avatar">AD</div>
-      <div>
-        <div style="font-size:.8rem;color:var(--text)">Admin User</div>
-        <div style="font-size:.68rem;color:var(--muted)">Super Admin</div>
-      </div>
-    </div>
-  </div>
-</aside>
-
-<!-- MAIN -->
-<main class="main">
-  <div class="topbar">
-    <div class="topbar-left">
-      <button class="btn btn-ghost btn-icon" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
-      <div>
-        <div class="page-title" id="pageTitle">Dashboard</div>
-        <div class="breadcrumb"><span>ResidenceOS</span><span>›</span><span id="pageBreadcrumb">Overview</span></div>
-      </div>
-    </div>
-    <div class="topbar-right">
-      <div class="db-status"><span class="status-dot"></span> MySQL connected</div>
-      <div style="font-size:.72rem;color:var(--muted);font-family:'JetBrains Mono',monospace" id="clockEl"></div>
-      <button class="btn btn-primary" id="topAddBtn">+ Add Record</button>
-    </div>
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden items-center gap-3 bg-white border border-slate-200 shadow-xl rounded-xl px-4 py-3 text-sm font-medium text-slate-800 transition-all max-w-sm">
+    <span id="toastIcon" class="flex items-center justify-center w-6 h-6 rounded-full"></span>
+    <span id="toastMsg">Notification message</span>
   </div>
 
-  <div class="content">
+  <!-- MOBILE SIDEBAR OVERLAY -->
+  <div id="sidebarOverlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-30 hidden lg:hidden"></div>
 
-    <!-- DASHBOARD -->
-    <div class="page active" id="page-dashboard">
-      <div class="welcome-banner">
-        <div class="welcome-title">Good morning, Administrator</div>
-        <div class="welcome-sub" id="dashDate">Loading...</div>
+  <!-- LEFT SIDEBAR (HopR-inspired crisp white sidebar) -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-white border-r border-slate-200/80 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0">
+    <div class="flex flex-col h-full overflow-hidden">
+      <!-- Brand Logo Header -->
+      <div class="px-6 pt-6 pb-5 flex items-center justify-between">
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigate('dashboard')">
+          <div class="w-9 h-9 rounded-xl bg-[#1E3A8A] flex items-center justify-center text-white shadow-sm">
+            <i data-lucide="building-2" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="text-xl font-extrabold tracking-tight text-[#1E3A8A] leading-none">Residence</div>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
       </div>
-      <div class="stats-grid">
-        <div class="stat-card" style="--accent-color:#c8a96e"><div class="stat-label">Total Students</div><div class="stat-val" id="dash-students">—</div><div class="stat-meta">Enrolled residents</div><div class="stat-icon">🎓</div></div>
-        <div class="stat-card" style="--accent-color:#7c6dd8"><div class="stat-label">Total Rooms</div><div class="stat-val" id="dash-rooms">—</div><div class="stat-meta">Across all blocks</div><div class="stat-icon">🚪</div></div>
-        <div class="stat-card" style="--accent-color:#e05c5c"><div class="stat-label">Open Complaints</div><div class="stat-val" id="dash-complaints">—</div><div class="stat-meta">Pending resolution</div><div class="stat-icon">📝</div></div>
-        <div class="stat-card" style="--accent-color:#5cb87a"><div class="stat-label">Total Staff</div><div class="stat-val" id="dash-staff">—</div><div class="stat-meta">Maintenance team</div><div class="stat-icon">🔧</div></div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 overflow-y-auto px-3.5 py-2 space-y-5">
+        <!-- Overview -->
+        <div>
+          <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Overview</div>
+          <button data-nav="dashboard" onclick="navigate('dashboard')" class="nav-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13.5px] font-medium transition-all">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+            <span>Dashboard</span>
+          </button>
+        </div>
+
+        <!-- Facilities (Room Management featured prominently like HopR) -->
+        <div>
+          <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Facilities</div>
+          <div class="space-y-0.5">
+            <button data-nav="rooms" onclick="navigate('rooms')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13.5px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+              <i data-lucide="door-open" class="w-4 h-4 shrink-0"></i>
+              <span>Room Management</span>
+            </button>
+            <button data-nav="blocks" onclick="navigate('blocks')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13.5px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+              <i data-lucide="building" class="w-4 h-4 shrink-0"></i>
+              <span>Blocks & Wardens</span>
+            </button>
+            <button data-nav="appliances" onclick="navigate('appliances')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13.5px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+              <i data-lucide="plug-zap" class="w-4 h-4 shrink-0"></i>
+              <span>Appliances</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- People -->
+        <div>
+          <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Directory</div>
+          <div class="space-y-0.5">
+            <button data-nav="students" onclick="navigate('students')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13.5px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+              <i data-lucide="graduation-cap" class="w-4 h-4 shrink-0"></i>
+              <span>Students</span>
+            </button>
+            <button data-nav="visitors" onclick="navigate('visitors')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13.5px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+              <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+              <span>Visitor Log</span>
+            </button>
+            <button data-nav="staff" onclick="navigate('staff')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13.5px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+              <i data-lucide="wrench" class="w-4 h-4 shrink-0"></i>
+              <span>Maintenance Staff</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Finance & Utilities -->
+        <div>
+          <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Finance & Energy</div>
+          <div class="space-y-0.5">
+            <button data-nav="billing" onclick="navigate('billing')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13.5px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+              <i data-lucide="receipt" class="w-4 h-4 shrink-0"></i>
+              <span>Bills</span>
+            </button>
+            <button data-nav="payments" onclick="navigate('payments')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13.5px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+              <i data-lucide="credit-card" class="w-4 h-4 shrink-0"></i>
+              <span>Payments</span>
+            </button>
+            <button data-nav="usage" onclick="navigate('usage')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13.5px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
+              <span>Electricity Usage</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Operations -->
+        <div>
+          <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Operations</div>
+          <div class="space-y-0.5">
+            <button data-nav="complaints" onclick="navigate('complaints')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[13.5px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+              <span class="flex items-center gap-3">
+                <i data-lucide="message-square-warning" class="w-4 h-4 shrink-0"></i>
+                <span>Complaints</span>
+              </span>
+              <span id="complaintBadge" class="px-2 py-0.5 text-[11px] font-mono font-semibold rounded-full bg-rose-100 text-[#EB6A6A]">0</span>
+            </button>
+            <button data-nav="leaves" onclick="navigate('leaves')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13.5px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+              <i data-lucide="calendar-check" class="w-4 h-4 shrink-0"></i>
+              <span>Leave Requests</span>
+            </button>
+            <button data-nav="alerts" onclick="navigate('alerts')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[13.5px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+              <span class="flex items-center gap-3">
+                <i data-lucide="bell-ring" class="w-4 h-4 shrink-0"></i>
+                <span>System Alerts</span>
+              </span>
+              <span id="alertBadge" class="px-2 py-0.5 text-[11px] font-mono font-semibold rounded-full bg-amber-100 text-amber-700">0</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Bottom Sidebar Footer (Settings & Status like HopR) -->
+      <div class="p-4 border-t border-slate-100 space-y-2 bg-slate-50/50">
+        <button onclick="retryBackendConnection()" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-white hover:shadow-xs border border-transparent hover:border-slate-200 transition-all">
+          <span class="flex items-center gap-2">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-slate-400"></i>
+            <span>Sync MySQL DB</span>
+          </span>
+          <span id="sidebarDbDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        </button>
+        <div class="flex items-center gap-3 px-2 pt-1">
+          <div class="w-8 h-8 rounded-full bg-[#1E3A8A] text-white flex items-center justify-center text-xs font-bold shrink-0">AD</div>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-slate-800 truncate">Chief Warden</div>
+            <div class="text-[11px] text-slate-400 truncate">admin@residenceos.edu</div>
+          </div>
+        </div>
       </div>
-      <div class="two-col">
-        <div class="table-card">
-          <div class="table-header"><div class="table-title">Electricity Usage — This Week</div></div>
-          <div style="padding:20px">
-            <div class="chart-area"><div class="chart-bars" id="chartBars"></div></div>
-            <div style="display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);margin-top:6px;padding:0 20px">
-              <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex flex-col min-w-0">
+    
+    <!-- TOP HEADER BAR (Matching HopR clean white header with search, bell, avatar, coral CTA) -->
+    <header class="sticky top-0 z-20 h-16 bg-white border-b border-slate-200/80 px-4 sm:px-8 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div>
+          <h1 id="pageTitle" class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Dashboard</h1>
+          <div class="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-400">
+            <span>ResidenceOS</span>
+            <i data-lucide="chevron-right" class="w-3 h-3"></i>
+            <span id="pageBreadcrumb" class="text-slate-600 font-medium">Overview</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2.5 sm:gap-3.5">
+        <!-- Connection Mode Indicator Pill -->
+        <div id="dbStatusBadge" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+          <span id="dbStatusDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="dbStatusText">MySQL Connected</span>
+        </div>
+
+        <!-- Global Quick Search -->
+        <div class="relative hidden sm:block">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="globalSearchInput" type="text" placeholder="Quick search..." oninput="handleGlobalSearch(this.value)"
+            class="w-44 lg:w-56 pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/10 transition-all" />
+        </div>
+
+        <!-- Notification Bell -->
+        <button onclick="navigate('alerts')" title="View System Alerts" class="relative p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors">
+          <i data-lucide="bell" class="w-5 h-5"></i>
+          <span id="topBellDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#EB6A6A] ring-2 ring-white"></span>
+        </button>
+
+        <!-- Clock (Desktop) -->
+        <div id="clockEl" class="hidden xl:block text-xs font-mono text-slate-400 px-1"></div>
+
+        <!-- Signature Coral-Red CTA Button (matches HopR 'Create Task' button) -->
+        <button id="topAddBtn" class="inline-flex items-center gap-1.5 bg-[#EB6A6A] hover:bg-[#DC5656] active:scale-[0.99] text-white text-xs sm:text-sm font-semibold px-3.5 sm:px-4 py-2 rounded-lg shadow-xs transition-all cursor-pointer">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span id="topAddBtnLabel">Create Record</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+
+      <!-- =====================================================================
+           1. DASHBOARD VIEW
+      ====================================================================== -->
+      <section id="page-dashboard" class="page-section active space-y-6">
+        <!-- Clean Welcome Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-blue-50 text-[#1E3A8A] text-xs font-semibold mb-2">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Hostel Operations Overview</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Good day, Administrator</h2>
+            <p id="dashDate" class="text-xs sm:text-sm text-slate-500 mt-1">Loading schedule...</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="navigate('rooms')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E3A8A] hover:bg-[#162B66] text-white text-xs font-semibold shadow-xs transition-all">
+              <i data-lucide="door-open" class="w-4 h-4"></i>
+              <span>Manage Rooms & Floors</span>
+            </button>
+            <button onclick="openAdd('student')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition-all">
+              <i data-lucide="user-plus" class="w-4 h-4 text-slate-500"></i>
+              <span>Enroll Student</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 KPI Stat Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div onclick="navigate('students')" class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card hover:shadow-card-hover transition-all cursor-pointer group">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Students</span>
+              <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#1E3A8A] flex items-center justify-center group-hover:scale-105 transition-transform">
+                <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div id="dash-students" class="text-3xl font-extrabold text-slate-900 mt-3">—</div>
+            <div class="text-xs text-slate-500 mt-1 flex items-center gap-1">
+              <span class="text-emerald-600 font-semibold">Active</span> enrolled residents
+            </div>
+          </div>
+
+          <div onclick="navigate('rooms')" class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card hover:shadow-card-hover transition-all cursor-pointer group">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Rooms</span>
+              <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <i data-lucide="door-open" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div id="dash-rooms" class="text-3xl font-extrabold text-slate-900 mt-3">—</div>
+            <div class="text-xs text-slate-500 mt-1">Across all hostel blocks</div>
+          </div>
+
+          <div onclick="navigate('complaints')" class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card hover:shadow-card-hover transition-all cursor-pointer group">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Open Complaints</span>
+              <div class="w-10 h-10 rounded-xl bg-rose-50 text-[#EB6A6A] flex items-center justify-center group-hover:scale-105 transition-transform">
+                <i data-lucide="alert-circle" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div id="dash-complaints" class="text-3xl font-extrabold text-slate-900 mt-3">—</div>
+            <div class="text-xs text-slate-500 mt-1">Awaiting resolution</div>
+          </div>
+
+          <div onclick="navigate('staff')" class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card hover:shadow-card-hover transition-all cursor-pointer group">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Maintenance Staff</span>
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <i data-lucide="wrench" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div id="dash-staff" class="text-3xl font-extrabold text-slate-900 mt-3">—</div>
+            <div class="text-xs text-slate-500 mt-1">On-duty personnel</div>
+          </div>
+        </div>
+
+        <!-- Middle Row: Electricity Chart + Recent Alerts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Weekly Electricity Bar Chart -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden flex flex-col">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Electricity Usage — This Week</h3>
+                <p class="text-xs text-slate-400">Daily kilowatt-hour (kWh) consumption</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-mono text-xs font-medium">426 kWh</span>
+            </div>
+            <div class="p-6 flex-1 flex flex-col justify-end">
+              <div class="h-44 bg-slate-50/70 rounded-xl border border-slate-100 px-4 pt-8 pb-3 flex items-end gap-3" id="chartBars"></div>
+              <div class="flex justify-between text-[11px] font-medium text-slate-400 mt-2.5 px-4">
+                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent System Alerts -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden flex flex-col">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Recent System Alerts</h3>
+                <p class="text-xs text-slate-400">Real-time facility & safety notifications</p>
+              </div>
+              <button onclick="navigate('alerts')" class="text-xs font-semibold text-[#1E3A8A] hover:underline">View all</button>
+            </div>
+            <div id="dashAlerts" class="divide-y divide-slate-100 flex-1">
+              <div class="p-6 text-xs text-slate-400">Loading alerts...</div>
             </div>
           </div>
         </div>
-        <div class="table-card">
-          <div class="table-header"><div class="table-title">Recent Alerts</div></div>
-          <div id="dashAlerts"><div style="padding:20px;color:var(--muted);font-size:.82rem">Loading...</div></div>
-        </div>
-      </div>
-      <div class="two-col">
-        <div class="table-card">
-          <div class="table-header"><div class="table-title">Block Occupancy</div></div>
-          <div style="padding:18px;display:flex;flex-direction:column;gap:14px" id="dashBlocks">
-            <div style="color:var(--muted);font-size:.82rem">Loading...</div>
+
+        <!-- Bottom Row: Block Occupancy + Pending Leave Requests -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Block Occupancy -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Hostel Blocks & Occupancy</h3>
+              <button onclick="navigate('blocks')" class="text-xs font-semibold text-[#1E3A8A] hover:underline">Manage blocks</button>
+            </div>
+            <div id="dashBlocks" class="p-6 space-y-5">
+              <div class="text-xs text-slate-400">Loading blocks...</div>
+            </div>
+          </div>
+
+          <!-- Pending Leave Requests -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Pending Leave Requests</h3>
+              <button onclick="navigate('leaves')" class="text-xs font-semibold text-[#1E3A8A] hover:underline">All requests</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50/80 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    <th class="py-3 px-5">Student Reg.</th>
+                    <th class="py-3 px-5">Duration</th>
+                    <th class="py-3 px-5 text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dashLeaves" class="divide-y divide-slate-100 text-xs"></tbody>
+              </table>
+            </div>
           </div>
         </div>
-        <div class="table-card">
-          <div class="table-header"><div class="table-title">Pending Leave Requests</div></div>
-          <table><thead><tr><th>Student</th><th>Dates</th><th>Status</th></tr></thead>
-          <tbody id="dashLeaves"></tbody></table>
-        </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- BLOCKS -->
-    <div class="page" id="page-blocks">
-      <div class="table-card">
-        <div class="table-header"><div class="table-title">Hostel Blocks</div>
-          <div class="table-actions">
-            <input class="search-box" placeholder="🔍 Search blocks…" oninput="filterTable(this,'tblBlocks')">
-            <button class="btn btn-primary btn-sm" onclick="openAdd('block')">+ Add Block</button>
+      <!-- =====================================================================
+           2. ROOM MANAGEMENT VIEW (SIGNATURE HopR VISUAL FLOOR & ROOM GRID + TABLE)
+      ====================================================================== -->
+      <section id="page-rooms" class="page-section space-y-6">
+        <!-- Top Controls Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-card">
+          <div class="flex items-center gap-2">
+            <!-- View Switcher: Visual Floor Grid (HopR style) vs Table View -->
+            <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/60">
+              <button id="btnRoomGridView" onclick="setRoomViewMode('grid')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#1E3A8A] shadow-xs transition-all">
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                <span>Floor Grid View</span>
+              </button>
+              <button id="btnRoomTableView" onclick="setRoomViewMode('table')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition-all">
+                <i data-lucide="table-2" class="w-3.5 h-3.5"></i>
+                <span>Table View</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="relative flex-1 sm:flex-initial">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="roomSearchInput" type="text" placeholder="Filter room no..." oninput="renderVisualRooms(); filterTable(this,'tblRooms')"
+                class="w-full sm:w-48 pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:border-[#1E3A8A]" />
+            </div>
+            <button onclick="openAdd('block')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-all">
+              <i data-lucide="building" class="w-3.5 h-3.5 text-slate-500"></i>
+              <span>+ Add Block</span>
+            </button>
+            <button onclick="openAdd('room')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1E3A8A] hover:bg-[#162B66] text-white text-xs font-semibold shadow-xs transition-all">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>+ Add Room</span>
+            </button>
           </div>
         </div>
-        <table id="tblBlocks"><thead><tr><th>Block ID</th><th>Block Name</th><th>Warden</th><th>Actions</th></tr></thead>
-        <tbody id="bodyBlocks"></tbody></table>
-      </div>
-    </div>
 
-    <!-- ROOMS -->
-    <div class="page" id="page-rooms">
-      <div class="table-card">
-        <div class="table-header"><div class="table-title">Rooms</div>
-          <div class="table-actions">
-            <input class="search-box" placeholder="🔍 Search rooms…" oninput="filterTable(this,'tblRooms')">
-            <button class="btn btn-primary btn-sm" onclick="openAdd('room')">+ Add Room</button>
+        <!-- HOPR-STYLE VISUAL BUILDING / FLOOR / ROOM CARDS CONTAINER -->
+        <div id="visualRoomContainer" class="space-y-8">
+          <!-- Dynamically populated by renderVisualRooms() -->
+        </div>
+
+        <!-- FALLBACK / ALTERNATE TABLE VIEW FOR ROOMS -->
+        <div id="tableRoomContainer" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">All Hostel Rooms Directory</h3>
+            <span class="text-xs text-slate-400">Click edit or delete on any row</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table id="tblRooms" class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-6">Room ID</th>
+                  <th class="py-3.5 px-6">Block</th>
+                  <th class="py-3.5 px-6">Floor</th>
+                  <th class="py-3.5 px-6">Capacity</th>
+                  <th class="py-3.5 px-6">Occupancy</th>
+                  <th class="py-3.5 px-6 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bodyRooms" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
           </div>
         </div>
-        <table id="tblRooms"><thead><tr><th>Room ID</th><th>Block</th><th>Floor</th><th>Capacity</th><th>Actions</th></tr></thead>
-        <tbody id="bodyRooms"></tbody></table>
-      </div>
-    </div>
+      </section>
 
-    <!-- STUDENTS -->
-    <div class="page" id="page-students">
-      <div class="table-card">
-        <div class="table-header"><div class="table-title">Students</div>
-          <div class="table-actions">
-            <input class="search-box" placeholder="🔍 Search students…" oninput="filterTable(this,'tblStudents')">
-            <button class="btn btn-primary btn-sm" onclick="openAdd('student')">+ Add Student</button>
+      <!-- =====================================================================
+           3. BLOCKS VIEW
+      ====================================================================== -->
+      <section id="page-blocks" class="page-section">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Hostel Blocks</h3>
+              <p class="text-xs text-slate-400">Manage residential buildings and assigned wardens</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input class="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:border-[#1E3A8A]" placeholder="Search blocks..." oninput="filterTable(this,'tblBlocks')">
+              </div>
+              <button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1E3A8A] hover:bg-[#162B66] text-white text-xs font-semibold" onclick="openAdd('block')">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Block
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table id="tblBlocks" class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-6">Block ID</th>
+                  <th class="py-3.5 px-6">Block Name</th>
+                  <th class="py-3.5 px-6">Warden Name</th>
+                  <th class="py-3.5 px-6 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bodyBlocks" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
           </div>
         </div>
-        <table id="tblStudents"><thead><tr><th>Reg. No.</th><th>Name</th><th>Dept</th><th>Year</th><th>Room</th><th>Phone</th><th>Email</th><th>Actions</th></tr></thead>
-        <tbody id="bodyStudents"></tbody></table>
-      </div>
-    </div>
+      </section>
 
-    <!-- VISITORS -->
-    <div class="page" id="page-visitors">
-      <div class="table-card">
-        <div class="table-header"><div class="table-title">Visitor Log</div>
-          <div class="table-actions">
-            <input class="search-box" placeholder="🔍 Search visitors…" oninput="filterTable(this,'tblVisitors')">
-            <button class="btn btn-primary btn-sm" onclick="openAdd('visitor')">+ Log Visitor</button>
+      <!-- =====================================================================
+           4. STUDENTS VIEW
+      ====================================================================== -->
+      <section id="page-students" class="page-section">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Enrolled Students</h3>
+              <p class="text-xs text-slate-400">Resident directory, room assignments, and contact details</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input class="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:border-[#1E3A8A]" placeholder="Search students..." oninput="filterTable(this,'tblStudents')">
+              </div>
+              <button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1E3A8A] hover:bg-[#162B66] text-white text-xs font-semibold" onclick="openAdd('student')">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Student
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table id="tblStudents" class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-5">Reg. No.</th>
+                  <th class="py-3.5 px-5">Student Name</th>
+                  <th class="py-3.5 px-5">Department</th>
+                  <th class="py-3.5 px-5">Year</th>
+                  <th class="py-3.5 px-5">Room</th>
+                  <th class="py-3.5 px-5">Phone</th>
+                  <th class="py-3.5 px-5">Email</th>
+                  <th class="py-3.5 px-5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bodyStudents" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
           </div>
         </div>
-        <table id="tblVisitors"><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Visiting</th><th>In</th><th>Out</th><th>Purpose</th><th>Actions</th></tr></thead>
-        <tbody id="bodyVisitors"></tbody></table>
-      </div>
-    </div>
+      </section>
 
-    <!-- APPLIANCES -->
-    <div class="page" id="page-appliances">
-      <div class="table-card">
-        <div class="table-header"><div class="table-title">Appliances</div>
-          <div class="table-actions">
-            <input class="search-box" placeholder="🔍 Search appliances…" oninput="filterTable(this,'tblAppliances')">
-            <button class="btn btn-primary btn-sm" onclick="openAdd('appliance')">+ Add Appliance</button>
+      <!-- =====================================================================
+           5. VISITORS VIEW
+      ====================================================================== -->
+      <section id="page-visitors" class="page-section">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Visitor Gate Log</h3>
+              <p class="text-xs text-slate-400">Track guest check-in and check-out entries</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input class="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:border-[#1E3A8A]" placeholder="Search visitors..." oninput="filterTable(this,'tblVisitors')">
+              </div>
+              <button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1E3A8A] hover:bg-[#162B66] text-white text-xs font-semibold" onclick="openAdd('visitor')">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Log Visitor
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table id="tblVisitors" class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-5">Visitor ID</th>
+                  <th class="py-3.5 px-5">Name</th>
+                  <th class="py-3.5 px-5">Phone</th>
+                  <th class="py-3.5 px-5">Visiting (Reg)</th>
+                  <th class="py-3.5 px-5">In Time</th>
+                  <th class="py-3.5 px-5">Out Time</th>
+                  <th class="py-3.5 px-5">Purpose</th>
+                  <th class="py-3.5 px-5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bodyVisitors" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
           </div>
         </div>
-        <table id="tblAppliances"><thead><tr><th>ID</th><th>Room</th><th>Type</th><th>Power (W)</th><th>Status</th><th>Actions</th></tr></thead>
-        <tbody id="bodyAppliances"></tbody></table>
-      </div>
-    </div>
+      </section>
 
-    <!-- USAGE -->
-    <div class="page" id="page-usage">
-      <div class="table-card">
-        <div class="table-header"><div class="table-title">Electricity Usage Records</div>
-          <div class="table-actions">
-            <input class="search-box" placeholder="🔍 Search usage…" oninput="filterTable(this,'tblUsage')">
-            <button class="btn btn-primary btn-sm" onclick="openAdd('usage')">+ Add Record</button>
+      <!-- =====================================================================
+           6. APPLIANCES VIEW
+      ====================================================================== -->
+      <section id="page-appliances" class="page-section">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Room Appliances & IoT Switches</h3>
+              <p class="text-xs text-slate-400">Monitor wattage and power states across rooms</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input class="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:border-[#1E3A8A]" placeholder="Search appliances..." oninput="filterTable(this,'tblAppliances')">
+              </div>
+              <button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1E3A8A] hover:bg-[#162B66] text-white text-xs font-semibold" onclick="openAdd('appliance')">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Appliance
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table id="tblAppliances" class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-6">Appliance ID</th>
+                  <th class="py-3.5 px-6">Room ID</th>
+                  <th class="py-3.5 px-6">Type</th>
+                  <th class="py-3.5 px-6">Power Rating</th>
+                  <th class="py-3.5 px-6">Status</th>
+                  <th class="py-3.5 px-6 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bodyAppliances" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
           </div>
         </div>
-        <table id="tblUsage"><thead><tr><th>Usage ID</th><th>Appliance ID</th><th>Units (kWh)</th><th>Date</th><th>Actions</th></tr></thead>
-        <tbody id="bodyUsage"></tbody></table>
-      </div>
-    </div>
+      </section>
 
-    <!-- BILLING -->
-    <div class="page" id="page-billing">
-      <div class="table-card">
-        <div class="table-header"><div class="table-title">Bills</div>
-          <div class="table-actions">
-            <input class="search-box" placeholder="🔍 Search bills…" oninput="filterTable(this,'tblBills')">
-            <button class="btn btn-primary btn-sm" onclick="openAdd('bill')">+ Generate Bill</button>
+      <!-- =====================================================================
+           7. ELECTRICITY USAGE VIEW
+      ====================================================================== -->
+      <section id="page-usage" class="page-section">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Electricity Usage Logs</h3>
+              <p class="text-xs text-slate-400">Appliance meter readings in kilowatt-hours (kWh)</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input class="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:border-[#1E3A8A]" placeholder="Search usage..." oninput="filterTable(this,'tblUsage')">
+              </div>
+              <button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1E3A8A] hover:bg-[#162B66] text-white text-xs font-semibold" onclick="openAdd('usage')">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Record
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table id="tblUsage" class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-6">Usage ID</th>
+                  <th class="py-3.5 px-6">Appliance ID</th>
+                  <th class="py-3.5 px-6">Units Used (kWh)</th>
+                  <th class="py-3.5 px-6">Reading Date</th>
+                  <th class="py-3.5 px-6 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bodyUsage" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
           </div>
         </div>
-        <table id="tblBills"><thead><tr><th>Bill ID</th><th>Student Reg.</th><th>Month</th><th>Amount (₹)</th><th>Actions</th></tr></thead>
-        <tbody id="bodyBills"></tbody></table>
-      </div>
-    </div>
+      </section>
 
-    <!-- PAYMENTS -->
-    <div class="page" id="page-payments">
-      <div class="table-card">
-        <div class="table-header"><div class="table-title">Payment Records</div>
-          <div class="table-actions">
-            <input class="search-box" placeholder="🔍 Search payments…" oninput="filterTable(this,'tblPayments')">
-            <button class="btn btn-primary btn-sm" onclick="openAdd('payment')">+ Record Payment</button>
+      <!-- =====================================================================
+           8. BILLS VIEW
+      ====================================================================== -->
+      <section id="page-billing" class="page-section">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Student Invoices & Bills</h3>
+              <p class="text-xs text-slate-400">Monthly hostel rent and utility invoices</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input class="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:border-[#1E3A8A]" placeholder="Search bills..." oninput="filterTable(this,'tblBills')">
+              </div>
+              <button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1E3A8A] hover:bg-[#162B66] text-white text-xs font-semibold" onclick="openAdd('bill')">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Generate Bill
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table id="tblBills" class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-6">Bill ID</th>
+                  <th class="py-3.5 px-6">Student Reg.</th>
+                  <th class="py-3.5 px-6">Billing Month</th>
+                  <th class="py-3.5 px-6">Total Amount</th>
+                  <th class="py-3.5 px-6 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bodyBills" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
           </div>
         </div>
-        <table id="tblPayments"><thead><tr><th>Payment ID</th><th>Bill ID</th><th>Amount (₹)</th><th>Date</th><th>Mode</th><th>Actions</th></tr></thead>
-        <tbody id="bodyPayments"></tbody></table>
-      </div>
-    </div>
+      </section>
 
-    <!-- COMPLAINTS -->
-    <div class="page" id="page-complaints">
-      <div class="chip-row">
-        <div class="chip active" onclick="chipFilter(this,'all')">All</div>
-        <div class="chip" onclick="chipFilter(this,'Open')">Open</div>
-        <div class="chip" onclick="chipFilter(this,'In Progress')">In Progress</div>
-        <div class="chip" onclick="chipFilter(this,'Resolved')">Resolved</div>
-      </div>
-      <div class="table-card">
-        <div class="table-header"><div class="table-title">Complaints</div>
-          <div class="table-actions">
-            <input class="search-box" placeholder="🔍 Search complaints…" oninput="filterTable(this,'tblComplaints')">
-            <button class="btn btn-primary btn-sm" onclick="openAdd('complaint')">+ Add Complaint</button>
+      <!-- =====================================================================
+           9. PAYMENTS VIEW
+      ====================================================================== -->
+      <section id="page-payments" class="page-section">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Payment Transactions</h3>
+              <p class="text-xs text-slate-400">Verified fee receipts and payment modes</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input class="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:border-[#1E3A8A]" placeholder="Search payments..." oninput="filterTable(this,'tblPayments')">
+              </div>
+              <button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1E3A8A] hover:bg-[#162B66] text-white text-xs font-semibold" onclick="openAdd('payment')">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Record Payment
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table id="tblPayments" class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-6">Payment ID</th>
+                  <th class="py-3.5 px-6">Bill ID</th>
+                  <th class="py-3.5 px-6">Amount Paid</th>
+                  <th class="py-3.5 px-6">Payment Date</th>
+                  <th class="py-3.5 px-6">Mode</th>
+                  <th class="py-3.5 px-6 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bodyPayments" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
           </div>
         </div>
-        <table id="tblComplaints"><thead><tr><th>ID</th><th>Student</th><th>Category</th><th>Issue</th><th>Priority</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
-        <tbody id="bodyComplaints"></tbody></table>
-      </div>
-    </div>
+      </section>
 
-    <!-- STAFF -->
-    <div class="page" id="page-staff">
-      <div class="table-card">
-        <div class="table-header"><div class="table-title">Maintenance Staff</div>
-          <div class="table-actions">
-            <input class="search-box" placeholder="🔍 Search staff…" oninput="filterTable(this,'tblStaff')">
-            <button class="btn btn-primary btn-sm" onclick="openAdd('staff')">+ Add Staff</button>
+      <!-- =====================================================================
+           10. COMPLAINTS VIEW
+      ====================================================================== -->
+      <section id="page-complaints" class="page-section space-y-4">
+        <!-- Filter Pills -->
+        <div class="flex flex-wrap items-center gap-2" id="complaintChips">
+          <button onclick="chipFilter(this,'all')" class="chip active px-4 py-1.5 rounded-full text-xs font-semibold bg-[#1E3A8A] text-white border border-[#1E3A8A] transition-all">All Tickets</button>
+          <button onclick="chipFilter(this,'Open')" class="chip px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-slate-300 transition-all">Open</button>
+          <button onclick="chipFilter(this,'In Progress')" class="chip px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-slate-300 transition-all">In Progress</button>
+          <button onclick="chipFilter(this,'Resolved')" class="chip px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-slate-300 transition-all">Resolved</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Maintenance & Resident Complaints</h3>
+              <p class="text-xs text-slate-400">Track resolution status and issue priority</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input class="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:border-[#1E3A8A]" placeholder="Search complaints..." oninput="filterTable(this,'tblComplaints')">
+              </div>
+              <button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1E3A8A] hover:bg-[#162B66] text-white text-xs font-semibold" onclick="openAdd('complaint')">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Complaint
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table id="tblComplaints" class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-5">ID</th>
+                  <th class="py-3.5 px-5">Student</th>
+                  <th class="py-3.5 px-5">Category</th>
+                  <th class="py-3.5 px-5">Issue Description</th>
+                  <th class="py-3.5 px-5">Priority</th>
+                  <th class="py-3.5 px-5">Status</th>
+                  <th class="py-3.5 px-5">Date</th>
+                  <th class="py-3.5 px-5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bodyComplaints" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
           </div>
         </div>
-        <table id="tblStaff"><thead><tr><th>Staff ID</th><th>Name</th><th>Role</th><th>Phone</th><th>Shift</th><th>Actions</th></tr></thead>
-        <tbody id="bodyStaff"></tbody></table>
-      </div>
-    </div>
+      </section>
 
-    <!-- ALERTS -->
-    <div class="page" id="page-alerts">
-      <div class="table-card">
-        <div class="table-header"><div class="table-title">System Alerts</div>
-          <div class="table-actions">
-            <button class="btn btn-primary btn-sm" onclick="openAdd('alert')">+ Create Alert</button>
+      <!-- =====================================================================
+           11. STAFF VIEW
+      ====================================================================== -->
+      <section id="page-staff" class="page-section">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Maintenance & Support Staff</h3>
+              <p class="text-xs text-slate-400">Facility technicians, electricians, and shift schedules</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input class="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:border-[#1E3A8A]" placeholder="Search staff..." oninput="filterTable(this,'tblStaff')">
+              </div>
+              <button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1E3A8A] hover:bg-[#162B66] text-white text-xs font-semibold" onclick="openAdd('staff')">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Staff
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table id="tblStaff" class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-6">Staff ID</th>
+                  <th class="py-3.5 px-6">Name</th>
+                  <th class="py-3.5 px-6">Role</th>
+                  <th class="py-3.5 px-6">Phone</th>
+                  <th class="py-3.5 px-6">Shift</th>
+                  <th class="py-3.5 px-6 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bodyStaff" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
           </div>
         </div>
-        <table id="tblAlerts"><thead><tr><th>Alert ID</th><th>Room</th><th>Type</th><th>Message</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
-        <tbody id="bodyAlerts"></tbody></table>
-      </div>
-    </div>
+      </section>
 
-    <!-- LEAVES -->
-    <div class="page" id="page-leaves">
-      <div class="table-card">
-        <div class="table-header"><div class="table-title">Leave Requests</div>
-          <div class="table-actions">
-            <input class="search-box" placeholder="🔍 Search requests…" oninput="filterTable(this,'tblLeaves')">
-            <button class="btn btn-primary btn-sm" onclick="openAdd('leave')">+ New Request</button>
+      <!-- =====================================================================
+           12. ALERTS VIEW
+      ====================================================================== -->
+      <section id="page-alerts" class="page-section">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">System & Safety Alerts</h3>
+              <p class="text-xs text-slate-400">Automated threshold warnings and room incident logs</p>
+            </div>
+            <button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1E3A8A] hover:bg-[#162B66] text-white text-xs font-semibold" onclick="openAdd('alert')">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Create Alert
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table id="tblAlerts" class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-5">Alert ID</th>
+                  <th class="py-3.5 px-5">Room</th>
+                  <th class="py-3.5 px-5">Type</th>
+                  <th class="py-3.5 px-5">Message</th>
+                  <th class="py-3.5 px-5">Date</th>
+                  <th class="py-3.5 px-5">Status</th>
+                  <th class="py-3.5 px-5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bodyAlerts" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
           </div>
         </div>
-        <table id="tblLeaves"><thead><tr><th>Leave ID</th><th>Student</th><th>From</th><th>To</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
-        <tbody id="bodyLeaves"></tbody></table>
-      </div>
-    </div>
+      </section>
 
+      <!-- =====================================================================
+           13. LEAVE REQUESTS VIEW
+      ====================================================================== -->
+      <section id="page-leaves" class="page-section">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Student Leave Requests</h3>
+              <p class="text-xs text-slate-400">Outpass approvals and absence date tracking</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input class="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:border-[#1E3A8A]" placeholder="Search requests..." oninput="filterTable(this,'tblLeaves')">
+              </div>
+              <button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1E3A8A] hover:bg-[#162B66] text-white text-xs font-semibold" onclick="openAdd('leave')">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Request
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table id="tblLeaves" class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-5">Leave ID</th>
+                  <th class="py-3.5 px-5">Student Reg.</th>
+                  <th class="py-3.5 px-5">From Date</th>
+                  <th class="py-3.5 px-5">To Date</th>
+                  <th class="py-3.5 px-5">Reason</th>
+                  <th class="py-3.5 px-5">Status</th>
+                  <th class="py-3.5 px-5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bodyLeaves" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
   </div>
-</main>
 
-<!-- ═══════════ SINGLE SHARED MODAL ═══════════ -->
-<div class="modal-overlay" id="mainModal">
-  <div class="modal">
-    <div class="modal-title">
-      <span id="modalHeading">Add Record</span>
-      <button class="modal-close" onclick="closeMainModal()">×</button>
-    </div>
-    <div class="form-grid" id="modalFields"></div>
-    <div class="form-footer">
-      <button class="btn btn-ghost" onclick="closeMainModal()">Cancel</button>
-      <button class="btn btn-primary" id="modalSaveBtn">Save</button>
+  <!-- =========================================================================
+       SHARED ADD / EDIT CRUD MODAL
+  ========================================================================== -->
+  <div id="mainModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto animate-[fadeSlideIn_0.2s_ease-out]">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#1E3A8A] flex items-center justify-center">
+            <i data-lucide="file-edit" class="w-4 h-4"></i>
+          </div>
+          <h3 id="modalHeading" class="text-base font-bold text-slate-900">Add Record</h3>
+        </div>
+        <button onclick="closeMainModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="modalFields" class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+      <div class="px-6 py-4 bg-slate-50/70 border-t border-slate-100 flex items-center justify-end gap-2.5">
+        <button onclick="closeMainModal()" class="px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 transition-colors">
+          Cancel
+        </button>
+        <button id="modalSaveBtn" class="px-5 py-2 rounded-lg bg-[#EB6A6A] hover:bg-[#DC5656] text-white text-xs font-semibold shadow-xs transition-colors">
+          Save Record
+        </button>
+      </div>
     </div>
   </div>
-</div>
 
-<script>
-const API = "http://localhost:5000";
-const ge = id => document.getElementById(id);
-const gv = id => ge(id) ? ge(id).value.trim() : '';
-const sv = (id, v) => { if (ge(id)) ge(id).value = (v == null ? '' : v); };
-const esc = s => String(s == null ? '' : s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+  <!-- =========================================================================
+       CUSTOM CONFIRM DELETE MODAL (Replaces native confirm())
+  ========================================================================== -->
+  <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-sm p-6 text-center">
+      <div class="w-12 h-12 rounded-full bg-rose-50 text-[#EB6A6A] flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
+      </div>
+      <h4 class="text-base font-bold text-slate-900">Delete Record?</h4>
+      <p id="deleteModalText" class="text-xs text-slate-500 mt-1.5">This action cannot be undone and will remove the record from the database.</p>
+      <div class="flex items-center justify-center gap-2.5 mt-6">
+        <button onclick="closeDeleteModal()" class="flex-1 px-4 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700">
+          Cancel
+        </button>
+        <button id="confirmDeleteBtn" class="flex-1 px-4 py-2 rounded-lg bg-[#EB6A6A] hover:bg-[#DC5656] text-white text-xs font-semibold shadow-xs">
+          Yes, Delete
+        </button>
+      </div>
+    </div>
+  </div>
 
-/* ── TOAST ── */
-function toast(msg, type='success') {
-  ge('toastMsg').textContent = msg;
-  ge('toastIcon').textContent = type==='success' ? '✅' : '❌';
-  const t = ge('toast');
-  t.className = 'toast show ' + type;
-  setTimeout(() => t.className = 'toast', 3000);
-}
+  <!-- =========================================================================
+       ROOM DETAIL DRAWER / MODAL (Opens when clicking a HopR Room Card)
+  ========================================================================== -->
+  <div id="roomDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 bg-[#1E3A8A] text-white flex items-center justify-between">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-blue-200 font-semibold" id="rdBlockFloor">Block · Floor</div>
+          <h3 class="text-xl font-bold" id="rdRoomTitle">Room 101</h3>
+        </div>
+        <button onclick="closeRoomDetail()" class="p-1.5 rounded-lg text-blue-200 hover:text-white hover:bg-white/10">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-5" id="rdBody"></div>
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+        <button id="rdEditBtn" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A8A] hover:underline">
+          <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Room Details
+        </button>
+        <button onclick="closeRoomDetail()" class="px-4 py-1.5 rounded-lg bg-slate-200/80 hover:bg-slate-300/80 text-xs font-semibold text-slate-700">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
 
-/* ── API HELPER ── */
-async function api(method, path, body) {
-  try {
-    const r = await fetch(API + path, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: body ? JSON.stringify(body) : undefined
-    });
-    return await r.json();
-  } catch (e) {
-    toast('Cannot reach server. Is it running?', 'error');
-    throw e;
-  }
-}
+  <script>
+    /* ═══════════════════════════════════════════════════════════════════════
+       1. CONFIGURATION, STATE & SMART OFFLINE FALLBACK DATA
+    ═══════════════════════════════════════════════════════════════════════ */
+    const API = "http://localhost:5000";
+    let isOfflineDemo = false;
 
-/* ── CLOCK ── */
-setInterval(() => {
-  ge('clockEl').textContent = new Date().toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
-}, 1000);
+    const ge = id => document.getElementById(id);
+    const gv = id => ge(id) ? ge(id).value.trim() : '';
+    const sv = (id, v) => { if (ge(id)) ge(id).value = (v == null ? '' : v); };
 
-/* ── CHART ── */
-const barData = [42,58,71,65,88,55,47];
-barData.forEach((v,i) => {
-  const b = document.createElement('div');
-  b.className='chart-bar'; b.style.height='0'; b.setAttribute('data-val', v+' kWh');
-  ge('chartBars').appendChild(b);
-  setTimeout(() => b.style.height=(v*1.2)+'px', 200+i*80);
-});
+    // Rich mock dataset used automatically if localhost:5000 is unreachable
+    const DEMO_DB = {
+      blocks: [
+        { Block_ID: 'B01', Block_Name: 'Building 01 — Aryabhata Wing', Warden_Name: 'Dr. R. K. Sharma' },
+        { Block_ID: 'B02', Block_Name: 'Building 02 — Sarabhai Wing', Warden_Name: 'Prof. Meera Nair' }
+      ],
+      rooms: [
+        // Building 01 - Floor 1
+        { Room_ID: '101', Block_ID: 'B01', Floor: 1, Capacity: 2 },
+        { Room_ID: '102', Block_ID: 'B01', Floor: 1, Capacity: 3 },
+        { Room_ID: '103', Block_ID: 'B01', Floor: 1, Capacity: 2 },
+        { Room_ID: '104', Block_ID: 'B01', Floor: 1, Capacity: 4 },
+        // Building 01 - Floor 2 (Matches HopR screenshot style!)
+        { Room_ID: '201', Block_ID: 'B01', Floor: 2, Capacity: 2 },
+        { Room_ID: '202', Block_ID: 'B01', Floor: 2, Capacity: 3 },
+        { Room_ID: '203', Block_ID: 'B01', Floor: 2, Capacity: 2 },
+        { Room_ID: '204', Block_ID: 'B01', Floor: 2, Capacity: 4 },
+        { Room_ID: '205', Block_ID: 'B01', Floor: 2, Capacity: 2 },
+        { Room_ID: '206', Block_ID: 'B01', Floor: 2, Capacity: 3 },
+        { Room_ID: '207', Block_ID: 'B01', Floor: 2, Capacity: 2 },
+        { Room_ID: '208', Block_ID: 'B01', Floor: 2, Capacity: 3 },
+        // Building 01 - Floor 3
+        { Room_ID: '301', Block_ID: 'B01', Floor: 3, Capacity: 2 },
+        { Room_ID: '302', Block_ID: 'B01', Floor: 3, Capacity: 3 },
+        // Building 02 - Floor 1 & 2
+        { Room_ID: 'B2-101', Block_ID: 'B02', Floor: 1, Capacity: 2 },
+        { Room_ID: 'B2-102', Block_ID: 'B02', Floor: 1, Capacity: 3 },
+        { Room_ID: 'B2-201', Block_ID: 'B02', Floor: 2, Capacity: 2 },
+        { Room_ID: 'B2-202', Block_ID: 'B02', Floor: 2, Capacity: 3 },
+        { Room_ID: 'B2-203', Block_ID: 'B02', Floor: 2, Capacity: 4 },
+        { Room_ID: 'B2-204', Block_ID: 'B02', Floor: 2, Capacity: 2 },
+        { Room_ID: 'B2-310', Block_ID: 'B02', Floor: 3, Capacity: 2 },
+        { Room_ID: 'B2-311', Block_ID: 'B02', Floor: 3, Capacity: 3 }
+      ],
+      students: [
+        { Registration_Number: '22BCE1041', Name: 'Aarav Patel', Department: 'CSE', Year: '3', Room_ID: '202', Phone: '9876543210', Email: 'aarav.p@college.edu' },
+        { Registration_Number: '22ECE1108', Name: 'Diya Menon', Department: 'ECE', Year: '3', Room_ID: 'B2-201', Phone: '9823412345', Email: 'diya.m@college.edu' },
+        { Registration_Number: '23MECH042', Name: 'Rohan Verma', Department: 'MECH', Year: '2', Room_ID: '202', Phone: '9712345678', Email: 'rohan.v@college.edu' },
+        { Registration_Number: '21IT089', Name: 'Sneha Kulkarni', Department: 'IT', Year: '4', Room_ID: 'B2-202', Phone: '9900112233', Email: 'sneha.k@college.edu' },
+        { Registration_Number: '24CSE015', Name: 'Karthik Subramanian', Department: 'CSE', Year: '1', Room_ID: '101', Phone: '9845012398', Email: 'karthik.s@college.edu' }
+      ],
+      visitors: [
+        { Visitor_ID: 'V-101', Name: 'Suresh Patel', Phone: '9820112233', Registration_Number: '22BCE1041', In_Time: '10:30', Out_Time: '12:15', Purpose: 'Family' },
+        { Visitor_ID: 'V-102', Name: 'Ananya Rao', Phone: '9811223344', Registration_Number: '22ECE1108', In_Time: '15:00', Out_Time: '', Purpose: 'Friend' }
+      ],
+      appliances: [
+        { Appliance_ID: 'APP-01', Room_ID: '202', Type: 'AC', Power_Rating: 1500, Status: 'ON' },
+        { Appliance_ID: 'APP-02', Room_ID: '202', Type: 'Fan', Power_Rating: 75, Status: 'ON' },
+        { Appliance_ID: 'APP-03', Room_ID: 'B2-201', Type: 'Geyser', Power_Rating: 2000, Status: 'OFF' },
+        { Appliance_ID: 'APP-04', Room_ID: '101', Type: 'Light', Power_Rating: 40, Status: 'ON' }
+      ],
+      usage: [
+        { Usage_ID: 'U-501', Appliance_ID: 'APP-01', Units_Used: 14.5, Usage_Date: '2026-11-11' },
+        { Usage_ID: 'U-502', Appliance_ID: 'APP-02', Units_Used: 2.1, Usage_Date: '2026-11-11' },
+        { Usage_ID: 'U-503', Appliance_ID: 'APP-03', Units_Used: 6.8, Usage_Date: '2026-11-12' }
+      ],
+      bills: [
+        { Bill_ID: 'INV-2026-01', Registration_Number: '22BCE1041', Month: 'October', Total_Amount: 6850 },
+        { Bill_ID: 'INV-2026-02', Registration_Number: '22ECE1108', Month: 'October', Total_Amount: 6200 },
+        { Bill_ID: 'INV-2026-03', Registration_Number: '23MECH042', Month: 'November', Total_Amount: 7100 }
+      ],
+      payments: [
+        { Payment_ID: 'PAY-901', Bill_ID: 'INV-2026-01', Amount: 6850, Payment_Date: '2026-11-03', Payment_Mode: 'UPI' },
+        { Payment_ID: 'PAY-902', Bill_ID: 'INV-2026-02', Amount: 6200, Payment_Date: '2026-11-05', Payment_Mode: 'NEFT' }
+      ],
+      complaints: [
+        { Complaint_ID: 'CMP-01', Registration_Number: '22BCE1041', Category: 'Electrical', Issue: 'AC remote sensor unresponsive in Room 202', Priority: 'High', Status: 'Open', Complaint_Date: '2026-11-11' },
+        { Complaint_ID: 'CMP-02', Registration_Number: '22ECE1108', Category: 'Plumbing', Issue: 'Washbasin tap dripping continuously', Priority: 'Medium', Status: 'In Progress', Complaint_Date: '2026-11-10' },
+        { Complaint_ID: 'CMP-03', Registration_Number: '21IT089', Category: 'Network', Issue: 'Wi-Fi access point weak on 2nd floor', Priority: 'Low', Status: 'Resolved', Complaint_Date: '2026-11-08' }
+      ],
+      staff: [
+        { Staff_ID: 'STF-01', Name: 'Rajesh Kumar', Role: 'Chief Electrician', Phone: '9840112233', Shift: 'Morning' },
+        { Staff_ID: 'STF-02', Name: 'Manoj Tiwari', Role: 'Plumber & HVAC', Phone: '9840223344', Shift: 'Evening' },
+        { Staff_ID: 'STF-03', Name: 'Lakshmi Devi', Role: 'Floor Supervisor', Phone: '9840334455', Shift: 'Morning' }
+      ],
+      alerts: [
+        { Alert_ID: 'ALT-01', Room_ID: '202', Alert_Type: 'Electricity', Message: 'High AC power draw detected (> 1.4 kW sustained)', Alert_Date: '2026-11-12', Status: 'Active' },
+        { Alert_ID: 'ALT-02', Room_ID: 'B2-201', Alert_Type: 'Maintenance', Message: 'Scheduled geyser thermostat inspection', Alert_Date: '2026-11-11', Status: 'Acknowledged' }
+      ],
+      leaves: [
+        { Leave_ID: 'LV-301', Registration_Number: '22BCE1041', From_Date: '2026-11-15', To_Date: '2026-11-18', Reason: 'Sister wedding in Ahmedabad', Status: 'Pending' },
+        { Leave_ID: 'LV-302', Registration_Number: '21IT089', From_Date: '2026-11-20', To_Date: '2026-11-22', Reason: 'Hackathon participation at IIT Madras', Status: 'Approved' }
+      ]
+    };
 
-/* ── NAVIGATION ── */
-const TITLES = {
-  dashboard:'Dashboard', blocks:'Blocks', rooms:'Rooms', students:'Students',
-  visitors:'Visitor Log', appliances:'Appliances', usage:'Electricity Usage',
-  billing:'Billing', payments:'Payments', complaints:'Complaints',
-  staff:'Staff', alerts:'Alerts', leaves:'Leave Requests'
-};
-const PAGE_ADD = {
-  blocks:'block', rooms:'room', students:'student', visitors:'visitor',
-  appliances:'appliance', usage:'usage', billing:'bill', payments:'payment',
-  complaints:'complaint', staff:'staff', alerts:'alert', leaves:'leave'
-};
+    // Cached live/demo state so visual Room Grid can cross-reference Blocks, Rooms, Students & Appliances
+    let STATE = {
+      blocks: [],
+      rooms: [],
+      students: [],
+      appliances: []
+    };
 
-function navigate(page, el) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  ge('page-'+page).classList.add('active');
-  if (el) el.classList.add('active');
-  ge('pageTitle').textContent = TITLES[page] || page;
-  ge('pageBreadcrumb').textContent = TITLES[page] || page;
-  if (window.innerWidth <= 900) ge('sidebar').classList.remove('open');
-}
+    // Tracks active floor tab & room filter pill per block in the visual HopR view
+    const blockUIState = {}; // { [Block_ID]: { floor: 2, filter: 'all' } }
+    let roomViewMode = 'grid'; // 'grid' | 'table'
 
-ge('topAddBtn').onclick = () => {
-  const active = document.querySelector('.page.active');
-  const id = active ? active.id.replace('page-','') : null;
-  if (id && PAGE_ADD[id]) openAdd(PAGE_ADD[id]);
-};
-
-/* ── TABLE FILTER ── */
-function filterTable(inp, tid) {
-  const q = inp.value.toLowerCase();
-  document.querySelectorAll('#'+tid+' tbody tr').forEach(r => {
-    r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
-  });
-}
-
-/* ── CHIP FILTER ── */
-function chipFilter(el, status) {
-  document.querySelectorAll('.chip-row .chip').forEach(c => c.classList.remove('active'));
-  el.classList.add('active');
-  document.querySelectorAll('#bodyComplaints tr').forEach(r => {
-    r.style.display = (status==='all' || r.textContent.includes(status)) ? '' : 'none';
-  });
-}
-
-/* ═══════════════════════════════════════════
-   MODAL ENGINE
-   Each entity defines: fields[], getBody(), apiPath, pkField, loadFn
-═══════════════════════════════════════════ */
-
-let _currentEntity = null;
-let _editingId = null;
-
-function field(label, id, type='text', opts=null, full=false) {
-  return { label, id, type, opts, full };
-}
-
-const ENTITIES = {
-
-  block: {
-    title: 'Block',
-    pkField: 'Block_ID',
-    apiPath: '/blocks',
-    loadFn: 'loadBlocks',
-    fields: () => [
-      field('Block ID','f_block_id'),
-      field('Block Name','f_block_name'),
-      field('Warden Name','f_warden_name','text',null,true)
-    ],
-    getBody: () => ({
-      Block_ID: gv('f_block_id'),
-      Block_Name: gv('f_block_name'),
-      Warden_Name: gv('f_warden_name')
-    }),
-    fillEdit: (row) => {
-      sv('f_block_id', row.Block_ID);
-      sv('f_block_name', row.Block_Name);
-      sv('f_warden_name', row.Warden_Name);
+    /* ── TOAST NOTIFICATION ── */
+    function toast(msg, type = 'success') {
+      const t = ge('toast');
+      const icon = ge('toastIcon');
+      ge('toastMsg').textContent = msg;
+      if (type === 'success') {
+        icon.className = 'flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-600';
+        icon.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5"></i>';
+      } else if (type === 'info') {
+        icon.className = 'flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-[#1E3A8A]';
+        icon.innerHTML = '<i data-lucide="info" class="w-3.5 h-3.5"></i>';
+      } else {
+        icon.className = 'flex items-center justify-center w-6 h-6 rounded-full bg-rose-100 text-[#EB6A6A]';
+        icon.innerHTML = '<i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>';
+      }
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      lucide.createIcons();
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.add('hidden');
+        t.classList.remove('flex');
+      }, 3200);
     }
-  },
 
-  room: {
-    title: 'Room',
-    pkField: 'Room_ID',
-    apiPath: '/rooms',
-    loadFn: 'loadRooms',
-    fields: () => [
-      field('Room ID','f_room_id'),
-      field('Block ID','f_room_block'),
-      field('Floor','f_room_floor','number'),
-      field('Capacity','f_room_cap','number')
-    ],
-    getBody: () => ({
-      Room_ID: gv('f_room_id'),
-      Block_ID: gv('f_room_block'),
-      Floor: gv('f_room_floor'),
-      Capacity: gv('f_room_cap')
-    }),
-    fillEdit: (row) => {
-      sv('f_room_id', row.Room_ID);
-      sv('f_room_block', row.Block_ID);
-      sv('f_room_floor', row.Floor);
-      sv('f_room_cap', row.Capacity);
+    /* ── CONNECTION STATUS UI UPDATER ── */
+    function setConnectionStatus(offline) {
+      isOfflineDemo = offline;
+      const badge = ge('dbStatusBadge');
+      const dot = ge('dbStatusDot');
+      const text = ge('dbStatusText');
+      const sideDot = ge('sidebarDbDot');
+
+      if (!offline) {
+        badge.className = 'hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        text.textContent = 'MySQL Connected';
+        if (sideDot) sideDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+      } else {
+        badge.className = 'hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/80';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        text.textContent = 'Interactive Demo Mode';
+        if (sideDot) sideDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+      }
     }
-  },
 
-  student: {
-    title: 'Student',
-    pkField: 'Registration_Number',
-    apiPath: '/students',
-    loadFn: 'loadStudents',
-    fields: () => [
-      field('Registration No.','f_s_reg'),
-      field('Name','f_s_name'),
-      field('Department','f_s_dept','select',['CSE','ECE','MECH','CIVIL','IT','EEE']),
-      field('Year','f_s_year','select',['1','2','3','4']),
-      field('Phone','f_s_phone'),
-      field('Email','f_s_email','email'),
-      field('Room ID','f_s_room'),
-      field('Password','f_s_pass','password')
-    ],
-    getBody: () => ({
-      Registration_Number: gv('f_s_reg'),
-      Name: gv('f_s_name'),
-      Department: gv('f_s_dept'),
-      Year: gv('f_s_year'),
-      Phone: gv('f_s_phone'),
-      Email: gv('f_s_email'),
-      Room_ID: gv('f_s_room'),
-      Password: gv('f_s_pass')
-    }),
-    fillEdit: (row) => {
-      sv('f_s_reg', row.Registration_Number);
-      sv('f_s_name', row.Name);
-      sv('f_s_dept', row.Department);
-      sv('f_s_year', row.Year);
-      sv('f_s_phone', row.Phone);
-      sv('f_s_email', row.Email);
-      sv('f_s_room', row.Room_ID);
-      sv('f_s_pass', '');
+    /* ── UNIFIED API HELPER (Preserves localhost:5000 + Seamless Demo Fallback) ── */
+    const PATH_TO_DEMO_KEY = {
+      '/blocks': 'blocks',
+      '/rooms': 'rooms',
+      '/students': 'students',
+      '/visitors': 'visitors',
+      '/appliances': 'appliances',
+      '/usage': 'usage',
+      '/bills': 'bills',
+      '/payments': 'payments',
+      '/complaints': 'complaints',
+      '/staff': 'staff',
+      '/alerts': 'alerts',
+      '/leaves': 'leaves'
+    };
+
+    const PK_MAP = {
+      blocks: 'Block_ID',
+      rooms: 'Room_ID',
+      students: 'Registration_Number',
+      visitors: 'Visitor_ID',
+      appliances: 'Appliance_ID',
+      usage: 'Usage_ID',
+      bills: 'Bill_ID',
+      payments: 'Payment_ID',
+      complaints: 'Complaint_ID',
+      staff: 'Staff_ID',
+      alerts: 'Alert_ID',
+      leaves: 'Leave_ID'
+    };
+
+    async function api(method, path, body) {
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 1800);
+        const r = await fetch(API + path, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: body ? JSON.stringify(body) : undefined,
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+        const data = await r.json();
+        setConnectionStatus(false);
+        return data;
+      } catch (e) {
+        // Backend offline -> gracefully execute CRUD against in-memory DEMO_DB
+        setConnectionStatus(true);
+        return handleDemoApi(method, path, body);
+      }
     }
-  },
 
-  visitor: {
-    title: 'Visitor',
-    pkField: 'Visitor_ID',
-    apiPath: '/visitors',
-    loadFn: 'loadVisitors',
-    fields: () => [
-      field('Visitor ID','f_v_id'),
-      field('Name','f_v_name'),
-      field('Phone','f_v_phone'),
-      field('Visiting (Reg. No.)','f_v_reg'),
-      field('In Time','f_v_in','time'),
-      field('Out Time','f_v_out','time'),
-      field('Purpose','f_v_purpose','select',['Family','Friend','Official','Medical','Other'],true)
-    ],
-    getBody: () => ({
-      Visitor_ID: gv('f_v_id'),
-      Name: gv('f_v_name'),
-      Phone: gv('f_v_phone'),
-      Registration_Number: gv('f_v_reg'),
-      In_Time: gv('f_v_in'),
-      Out_Time: gv('f_v_out'),
-      Purpose: gv('f_v_purpose')
-    }),
-    fillEdit: (row) => {
-      sv('f_v_id', row.Visitor_ID);
-      sv('f_v_name', row.Name);
-      sv('f_v_phone', row.Phone);
-      sv('f_v_reg', row.Registration_Number);
-      sv('f_v_in', row.In_Time);
-      sv('f_v_out', row.Out_Time);
-      sv('f_v_purpose', row.Purpose);
+    function handleDemoApi(method, path, body) {
+      if (path === '/stats') {
+        return {
+          students: DEMO_DB.students.length,
+          rooms: DEMO_DB.rooms.length
+        };
+      }
+      const parts = path.split('/').filter(Boolean); // e.g. ['rooms', '101']
+      const base = '/' + parts[0];
+      const id = parts[1] ? decodeURIComponent(parts[1]) : null;
+      const key = PATH_TO_DEMO_KEY[base];
+      if (!key) return [];
+      const pk = PK_MAP[key];
+
+      if (method === 'GET') {
+        return [...DEMO_DB[key]];
+      }
+      if (method === 'POST') {
+        const exists = DEMO_DB[key].some(item => String(item[pk]) === String(body[pk]));
+        if (exists) return { error: `Duplicate ID '${body[pk]}' already exists.` };
+        // Normalize numeric fields
+        if (key === 'rooms') {
+          body.Floor = Number(body.Floor) || 1;
+          body.Capacity = Number(body.Capacity) || 2;
+        }
+        DEMO_DB[key].unshift(body);
+        return { success: true, data: body };
+      }
+      if (method === 'PUT' && id) {
+        const idx = DEMO_DB[key].findIndex(item => String(item[pk]) === String(id));
+        if (idx !== -1) {
+          if (key === 'rooms') {
+            body.Floor = Number(body.Floor) || 1;
+            body.Capacity = Number(body.Capacity) || 2;
+          }
+          DEMO_DB[key][idx] = { ...DEMO_DB[key][idx], ...body };
+        }
+        return { success: true };
+      }
+      if (method === 'DELETE' && id) {
+        DEMO_DB[key] = DEMO_DB[key].filter(item => String(item[pk]) !== String(id));
+        return { success: true };
+      }
+      return { success: true };
     }
-  },
 
-  appliance: {
-    title: 'Appliance',
-    pkField: 'Appliance_ID',
-    apiPath: '/appliances',
-    loadFn: 'loadAppliances',
-    fields: () => [
-      field('Appliance ID','f_a_id'),
-      field('Room ID','f_a_room'),
-      field('Type','f_a_type','select',['Fan','Light','AC','Geyser']),
-      field('Power Rating (W)','f_a_power','number'),
-      field('Status','f_a_status','select',['ON','OFF'],true)
-    ],
-    getBody: () => ({
-      Appliance_ID: gv('f_a_id'),
-      Room_ID: gv('f_a_room'),
-      Type: gv('f_a_type'),
-      Power_Rating: gv('f_a_power'),
-      Status: gv('f_a_status')
-    }),
-    fillEdit: (row) => {
-      sv('f_a_id', row.Appliance_ID);
-      sv('f_a_room', row.Room_ID);
-      sv('f_a_type', row.Type);
-      sv('f_a_power', row.Power_Rating);
-      sv('f_a_status', row.Status);
+    async function retryBackendConnection() {
+      toast('Checking MySQL server at localhost:5000...', 'info');
+      await refreshAll();
+      if (!isOfflineDemo) {
+        toast('Connected to live MySQL backend!', 'success');
+      } else {
+        toast('Backend offline — running in Interactive Demo Mode', 'info');
+      }
     }
-  },
 
-  usage: {
-    title: 'Usage Record',
-    pkField: 'Usage_ID',
-    apiPath: '/usage',
-    loadFn: 'loadUsage',
-    fields: () => [
-      field('Usage ID','f_u_id'),
-      field('Appliance ID','f_u_app'),
-      field('Units Used (kWh)','f_u_units','number'),
-      field('Usage Date','f_u_date','date')
-    ],
-    getBody: () => ({
-      Usage_ID: gv('f_u_id'),
-      Appliance_ID: gv('f_u_app'),
-      Units_Used: gv('f_u_units'),
-      Usage_Date: gv('f_u_date')
-    }),
-    fillEdit: (row) => {
-      sv('f_u_id', row.Usage_ID);
-      sv('f_u_app', row.Appliance_ID);
-      sv('f_u_units', row.Units_Used);
-      sv('f_u_date', row.Usage_Date ? row.Usage_Date.substring(0,10) : '');
-    }
-  },
+    /* ── CLOCK & DATE ── */
+    setInterval(() => {
+      const el = ge('clockEl');
+      if (el) el.textContent = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }, 1000);
 
-  bill: {
-    title: 'Bill',
-    pkField: 'Bill_ID',
-    apiPath: '/bills',
-    loadFn: 'loadBills',
-    fields: () => [
-      field('Bill ID','f_b_id'),
-      field('Student Reg. No.','f_b_reg'),
-      field('Month','f_b_month','select',['January','February','March','April','May','June','July','August','September','October','November','December']),
-      field('Total Amount (₹)','f_b_amount','number')
-    ],
-    getBody: () => ({
-      Bill_ID: gv('f_b_id'),
-      Registration_Number: gv('f_b_reg'),
-      Month: gv('f_b_month'),
-      Total_Amount: gv('f_b_amount')
-    }),
-    fillEdit: (row) => {
-      sv('f_b_id', row.Bill_ID);
-      sv('f_b_reg', row.Registration_Number);
-      sv('f_b_month', row.Month);
-      sv('f_b_amount', row.Total_Amount);
-    }
-  },
+    ge('dashDate').textContent = "Here's your live hostel overview for " +
+      new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
-  payment: {
-    title: 'Payment',
-    pkField: 'Payment_ID',
-    apiPath: '/payments',
-    loadFn: 'loadPayments',
-    fields: () => [
-      field('Payment ID','f_p_id'),
-      field('Bill ID','f_p_bill'),
-      field('Amount (₹)','f_p_amount','number'),
-      field('Payment Date','f_p_date','date'),
-      field('Payment Mode','f_p_mode','select',['UPI','Cash','NEFT','Card','Cheque'],true)
-    ],
-    getBody: () => ({
-      Payment_ID: gv('f_p_id'),
-      Bill_ID: gv('f_p_bill'),
-      Amount: gv('f_p_amount'),
-      Payment_Date: gv('f_p_date'),
-      Payment_Mode: gv('f_p_mode')
-    }),
-    fillEdit: (row) => {
-      sv('f_p_id', row.Payment_ID);
-      sv('f_p_bill', row.Bill_ID);
-      sv('f_p_amount', row.Amount);
-      sv('f_p_date', row.Payment_Date ? row.Payment_Date.substring(0,10) : '');
-      sv('f_p_mode', row.Payment_Mode);
-    }
-  },
-
-  complaint: {
-    title: 'Complaint',
-    pkField: 'Complaint_ID',
-    apiPath: '/complaints',
-    loadFn: 'loadComplaints',
-    fields: () => [
-      field('Complaint ID','f_c_id'),
-      field('Student Reg. No.','f_c_reg'),
-      field('Category','f_c_cat','select',['Plumbing','Electrical','Housekeeping','Network','Furniture','Other']),
-      field('Priority','f_c_pri','select',['High','Medium','Low']),
-      field('Status','f_c_status','select',['Open','In Progress','Resolved']),
-      field('Date','f_c_date','date'),
-      field('Issue Description','f_c_issue','textarea',null,true)
-    ],
-    getBody: () => ({
-      Complaint_ID: gv('f_c_id'),
-      Registration_Number: gv('f_c_reg'),
-      Category: gv('f_c_cat'),
-      Priority: gv('f_c_pri'),
-      Status: gv('f_c_status'),
-      Complaint_Date: gv('f_c_date'),
-      Issue: gv('f_c_issue')
-    }),
-    fillEdit: (row) => {
-      sv('f_c_id', row.Complaint_ID);
-      sv('f_c_reg', row.Registration_Number);
-      sv('f_c_cat', row.Category);
-      sv('f_c_pri', row.Priority);
-      sv('f_c_status', row.Status);
-      sv('f_c_date', row.Complaint_Date ? row.Complaint_Date.substring(0,10) : '');
-      sv('f_c_issue', row.Issue);
-    }
-  },
-
-  staff: {
-    title: 'Staff',
-    pkField: 'Staff_ID',
-    apiPath: '/staff',
-    loadFn: 'loadStaff',
-    fields: () => [
-      field('Staff ID','f_st_id'),
-      field('Name','f_st_name'),
-      field('Role','f_st_role'),
-      field('Phone','f_st_phone'),
-      field('Shift','f_st_shift','select',['Morning','Evening','Night'],true)
-    ],
-    getBody: () => ({
-      Staff_ID: gv('f_st_id'),
-      Name: gv('f_st_name'),
-      Role: gv('f_st_role'),
-      Phone: gv('f_st_phone'),
-      Shift: gv('f_st_shift')
-    }),
-    fillEdit: (row) => {
-      sv('f_st_id', row.Staff_ID);
-      sv('f_st_name', row.Name);
-      sv('f_st_role', row.Role);
-      sv('f_st_phone', row.Phone);
-      sv('f_st_shift', row.Shift);
-    }
-  },
-
-  alert: {
-    title: 'Alert',
-    pkField: 'Alert_ID',
-    apiPath: '/alerts',
-    loadFn: 'loadAlerts',
-    fields: () => [
-      field('Alert ID','f_al_id'),
-      field('Room ID','f_al_room'),
-      field('Alert Type','f_al_type','select',['Electricity','Security','Maintenance','Water','Fire']),
-      field('Status','f_al_status','select',['Active','Acknowledged','Resolved']),
-      field('Date & Time','f_al_date','datetime-local',null,true),
-      field('Message','f_al_msg','textarea',null,true)
-    ],
-    getBody: () => ({
-      Alert_ID: gv('f_al_id'),
-      Room_ID: gv('f_al_room'),
-      Alert_Type: gv('f_al_type'),
-      Status: gv('f_al_status'),
-      Alert_Date: gv('f_al_date'),
-      Message: gv('f_al_msg')
-    }),
-    fillEdit: (row) => {
-      sv('f_al_id', row.Alert_ID);
-      sv('f_al_room', row.Room_ID);
-      sv('f_al_type', row.Alert_Type);
-      sv('f_al_status', row.Status);
-      sv('f_al_date', row.Alert_Date ? row.Alert_Date.substring(0,16) : '');
-      sv('f_al_msg', row.Message);
-    }
-  },
-
-  leave: {
-    title: 'Leave Request',
-    pkField: 'Leave_ID',
-    apiPath: '/leaves',
-    loadFn: 'loadLeaves',
-    fields: () => [
-      field('Leave ID','f_l_id'),
-      field('Student Reg. No.','f_l_reg'),
-      field('From Date','f_l_from','date'),
-      field('To Date','f_l_to','date'),
-      field('Status','f_l_status','select',['Pending','Approved','Rejected']),
-      field('Reason','f_l_reason','textarea',null,true)
-    ],
-    getBody: () => ({
-      Leave_ID: gv('f_l_id'),
-      Registration_Number: gv('f_l_reg'),
-      From_Date: gv('f_l_from'),
-      To_Date: gv('f_l_to'),
-      Status: gv('f_l_status'),
-      Reason: gv('f_l_reason')
-    }),
-    fillEdit: (row) => {
-      sv('f_l_id', row.Leave_ID);
-      sv('f_l_reg', row.Registration_Number);
-      sv('f_l_from', row.From_Date ? row.From_Date.substring(0,10) : '');
-      sv('f_l_to', row.To_Date ? row.To_Date.substring(0,10) : '');
-      sv('f_l_status', row.Status);
-      sv('f_l_reason', row.Reason);
-    }
-  }
-};
-
-/* ── RENDER MODAL FIELDS ── */
-function renderFields(entityKey, isEdit) {
-  const entity = ENTITIES[entityKey];
-  const container = ge('modalFields');
-  container.innerHTML = '';
-  entity.fields().forEach(f => {
-    const div = document.createElement('div');
-    div.className = 'form-group' + (f.full ? ' full' : '');
-    const lbl = document.createElement('label');
-    lbl.textContent = f.label;
-    div.appendChild(lbl);
-
-    let el;
-    if (f.type === 'select' && f.opts) {
-      el = document.createElement('select');
-      f.opts.forEach(o => {
-        const opt = document.createElement('option');
-        opt.value = o; opt.textContent = o;
-        el.appendChild(opt);
+    /* ── WEEKLY ELECTRICITY BAR CHART ── */
+    function renderElectricityChart() {
+      const barData = [42, 58, 71, 65, 88, 55, 47];
+      const container = ge('chartBars');
+      container.innerHTML = '';
+      barData.forEach((v, i) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'flex-1 h-full flex flex-col items-center justify-end group relative';
+        wrapper.innerHTML = `
+          <span class="opacity-0 group-hover:opacity-100 transition-opacity text-[10px] font-mono font-semibold text-[#1E3A8A] bg-white border border-slate-200 shadow-xs px-1.5 py-0.5 rounded mb-1.5 whitespace-nowrap">
+            ${v} kWh
+          </span>
+          <div style="height: 0%" data-target="${Math.round((v / 100) * 100)}%"
+            class="chart-bar-fill w-full max-w-[36px] rounded-t-lg bg-[#1E3A8A]/85 group-hover:bg-[#EB6A6A] transition-all duration-500 cursor-pointer">
+          </div>
+        `;
+        container.appendChild(wrapper);
+        setTimeout(() => {
+          const bar = wrapper.querySelector('.chart-bar-fill');
+          if (bar) bar.style.height = bar.getAttribute('data-target');
+        }, 120 + i * 60);
       });
-    } else if (f.type === 'textarea') {
-      el = document.createElement('textarea');
-      el.placeholder = f.label;
-    } else {
-      el = document.createElement('input');
-      el.type = f.type;
-      el.placeholder = f.label;
     }
-    el.id = f.id;
 
-    // Disable PK field on edit
-    const pkFieldId = entity.fields().find(x => x.id === f.id && entity.getBody()[Object.keys(entity.getBody())[0]] !== undefined);
-    // Simpler: disable the first field (PK) on edit
-    div.appendChild(el);
-    container.appendChild(div);
-  });
-  // Disable the PK field (first field) on edit
-  if (isEdit) {
-    const firstId = entity.fields()[0].id;
-    if (ge(firstId)) ge(firstId).disabled = true;
-  }
-}
+    /* ── NAVIGATION & SIDEBAR TOGGLE ── */
+    const TITLES = {
+      dashboard: 'Dashboard',
+      rooms: 'Room Management',
+      blocks: 'Blocks & Wardens',
+      appliances: 'Appliances',
+      students: 'Students',
+      visitors: 'Visitor Log',
+      staff: 'Maintenance Staff',
+      billing: 'Billing & Invoices',
+      payments: 'Payment Records',
+      usage: 'Electricity Usage',
+      complaints: 'Complaints',
+      leaves: 'Leave Requests',
+      alerts: 'System Alerts'
+    };
 
-/* ── OPEN ADD ── */
-function openAdd(entityKey) {
-  _currentEntity = entityKey;
-  _editingId = null;
-  const entity = ENTITIES[entityKey];
-  ge('modalHeading').textContent = 'Add ' + entity.title;
-  ge('modalSaveBtn').textContent = 'Save';
-  renderFields(entityKey, false);
-  ge('mainModal').classList.add('open');
-}
+    const PAGE_ADD = {
+      dashboard: { entity: 'room', label: 'Add Room' },
+      rooms: { entity: 'room', label: 'Add Room' },
+      blocks: { entity: 'block', label: 'Add Block' },
+      students: { entity: 'student', label: 'Add Student' },
+      visitors: { entity: 'visitor', label: 'Log Visitor' },
+      appliances: { entity: 'appliance', label: 'Add Appliance' },
+      usage: { entity: 'usage', label: 'Add Reading' },
+      billing: { entity: 'bill', label: 'Create Bill' },
+      payments: { entity: 'payment', label: 'Record Payment' },
+      complaints: { entity: 'complaint', label: 'New Complaint' },
+      staff: { entity: 'staff', label: 'Add Staff' },
+      alerts: { entity: 'alert', label: 'Create Alert' },
+      leaves: { entity: 'leave', label: 'New Leave' }
+    };
 
-/* ── OPEN EDIT ── */
-function openEdit(entityKey, row) {
-  _currentEntity = entityKey;
-  _editingId = row[ENTITIES[entityKey].pkField];
-  const entity = ENTITIES[entityKey];
-  ge('modalHeading').textContent = 'Edit ' + entity.title;
-  ge('modalSaveBtn').textContent = 'Update';
-  renderFields(entityKey, true);
-  entity.fillEdit(row);
-  ge('mainModal').classList.add('open');
-}
-
-/* ── CLOSE MODAL ── */
-function closeMainModal() {
-  ge('mainModal').classList.remove('open');
-  _currentEntity = null;
-  _editingId = null;
-}
-ge('mainModal').addEventListener('click', e => { if (e.target === ge('mainModal')) closeMainModal(); });
-
-/* ── SAVE (called by Save button) ── */
-ge('modalSaveBtn').onclick = async () => {
-  if (!_currentEntity) return;
-  const entity = ENTITIES[_currentEntity];
-  const body = entity.getBody();
-  const pk = body[entity.pkField];
-
-  try {
-    if (_editingId != null) {
-      // PUT — update
-      const res = await api('PUT', `${entity.apiPath}/${_editingId}`, body);
-      if (res.error) return toast('DB error: ' + res.error, 'error');
-      toast(entity.title + ' updated!');
-    } else {
-      // POST — insert
-      if (!pk) return toast('Please fill the ID field', 'error');
-      const res = await api('POST', entity.apiPath, body);
-      if (res.error) return toast('DB error: ' + res.error, 'error');
-      toast(entity.title + ' added!');
+    function toggleSidebar(open) {
+      const sb = ge('sidebar');
+      const ov = ge('sidebarOverlay');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        ov.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        ov.classList.add('hidden');
+      }
     }
-    closeMainModal();
-    window[entity.loadFn]();           // refresh table
-  } catch (e) { /* handled in api() */ }
-};
 
-/* ── DELETE HELPER ── */
-async function deleteRow(entityKey, id, loadFn) {
-  if (!confirm('Delete this record?')) return;
-  try {
-    const entity = ENTITIES[entityKey];
-    const res = await api('DELETE', `${entity.apiPath}/${id}`);
-    if (res.error) return toast('DB error: ' + res.error, 'error');
-    toast('Record deleted.');
-    window[loadFn]();
-  } catch (e) { /* handled */ }
-}
+    function navigate(page) {
+      document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+      const target = ge('page-' + page);
+      if (target) target.classList.add('active');
 
-/* ── ACTION BUTTONS HTML ── */
-function actions(entityKey, id, row) {
-  const rowJson = JSON.stringify(row).replace(/"/g, '&quot;');
-  return `<div class="row-actions">
-    <button class="icon-btn" title="Edit" onclick='openEdit("${entityKey}", ${JSON.stringify(row).replace(/'/g,"&#39;")})'>✏️</button>
-    <button class="icon-btn del" title="Delete" onclick="deleteRow('${entityKey}','${id}','${ENTITIES[entityKey].loadFn}')">🗑</button>
-  </div>`;
-}
+      // Update sidebar active state (HopR coral-red active link style)
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const isMatch = btn.getAttribute('data-nav') === page;
+        if (isMatch) {
+          btn.classList.add('active', 'text-[#EB6A6A]', 'bg-rose-50/70', 'font-semibold');
+          btn.classList.remove('text-slate-600');
+        } else {
+          btn.classList.remove('active', 'text-[#EB6A6A]', 'bg-rose-50/70', 'font-semibold');
+          btn.classList.add('text-slate-600');
+        }
+      });
 
-/* ═══════════════════════════════════════════
-   LOAD FUNCTIONS
-═══════════════════════════════════════════ */
+      ge('pageTitle').textContent = TITLES[page] || page;
+      ge('pageBreadcrumb').textContent = TITLES[page] || page;
 
-async function loadBlocks() {
-  try {
-    const data = await api('GET', '/blocks');
-    ge('bodyBlocks').innerHTML = data.map(r => `<tr>
-      <td>${r.Block_ID}</td><td>${r.Block_Name}</td><td>${r.Warden_Name}</td>
-      <td>${actions('block', r.Block_ID, r)}</td>
-    </tr>`).join('');
-  } catch(e){}
-}
+      const cta = PAGE_ADD[page] || { entity: 'room', label: 'Create Record' };
+      ge('topAddBtnLabel').textContent = cta.label;
+      ge('topAddBtn').onclick = () => openAdd(cta.entity);
 
-async function loadRooms() {
-  try {
-    const data = await api('GET', '/rooms');
-    ge('bodyRooms').innerHTML = data.map(r => `<tr>
-      <td class="mono">${r.Room_ID}</td><td>${r.Block_ID}</td><td>${r.Floor}</td><td>${r.Capacity}</td>
-      <td>${actions('room', r.Room_ID, r)}</td>
-    </tr>`).join('');
-  } catch(e){}
-}
+      if (window.innerWidth < 1024) toggleSidebar(false);
+      lucide.createIcons();
+    }
 
-async function loadStudents() {
-  try {
-    const data = await api('GET', '/students');
-    ge('bodyStudents').innerHTML = data.map(r => `<tr>
-      <td class="mono">${r.Registration_Number}</td><td>${r.Name}</td><td>${r.Department}</td>
-      <td>${r.Year}</td><td class="mono">${r.Room_ID}</td><td>${r.Phone}</td><td>${r.Email}</td>
-      <td>${actions('student', r.Registration_Number, r)}</td>
-    </tr>`).join('');
-  } catch(e){}
-}
+    /* ── GLOBAL & TABLE SEARCH ── */
+    function handleGlobalSearch(q) {
+      const activeSection = document.querySelector('.page-section.active');
+      if (!activeSection) return;
+      if (activeSection.id === 'page-rooms') {
+        const rInp = ge('roomSearchInput');
+        if (rInp) rInp.value = q;
+        renderVisualRooms();
+      }
+      const tbl = activeSection.querySelector('table');
+      if (tbl) {
+        filterTable({ value: q }, tbl.id);
+      }
+    }
 
-async function loadVisitors() {
-  try {
-    const data = await api('GET', '/visitors');
-    ge('bodyVisitors').innerHTML = data.map(r => `<tr>
-      <td>${r.Visitor_ID}</td><td>${r.Name}</td><td>${r.Phone}</td>
-      <td class="mono">${r.Registration_Number}</td><td>${r.In_Time||'-'}</td>
-      <td>${r.Out_Time||'-'}</td><td>${r.Purpose}</td>
-      <td>${actions('visitor', r.Visitor_ID, r)}</td>
-    </tr>`).join('');
-  } catch(e){}
-}
+    function filterTable(inp, tid) {
+      const q = inp.value.toLowerCase();
+      document.querySelectorAll('#' + tid + ' tbody tr').forEach(r => {
+        r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    }
 
-async function loadAppliances() {
-  try {
-    const data = await api('GET', '/appliances');
-    ge('bodyAppliances').innerHTML = data.map(r => `<tr>
-      <td>${r.Appliance_ID}</td><td class="mono">${r.Room_ID}</td><td>${r.Type}</td>
-      <td>${r.Power_Rating}</td><td>${r.Status}</td>
-      <td>${actions('appliance', r.Appliance_ID, r)}</td>
-    </tr>`).join('');
-  } catch(e){}
-}
+    function chipFilter(el, status) {
+      document.querySelectorAll('#complaintChips .chip').forEach(c => {
+        c.className = 'chip px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:border-slate-300 transition-all';
+      });
+      el.className = 'chip active px-4 py-1.5 rounded-full text-xs font-semibold bg-[#1E3A8A] text-white border border-[#1E3A8A] transition-all';
+      document.querySelectorAll('#bodyComplaints tr').forEach(r => {
+        r.style.display = (status === 'all' || r.textContent.includes(status)) ? '' : 'none';
+      });
+    }
 
-async function loadUsage() {
-  try {
-    const data = await api('GET', '/usage');
-    ge('bodyUsage').innerHTML = data.map(r => `<tr>
-      <td>${r.Usage_ID}</td><td>${r.Appliance_ID}</td><td>${r.Units_Used}</td>
-      <td>${r.Usage_Date ? r.Usage_Date.substring(0,10) : ''}</td>
-      <td>${actions('usage', r.Usage_ID, r)}</td>
-    </tr>`).join('');
-  } catch(e){}
-}
+    /* ═══════════════════════════════════════════════════════════════════════
+       2. HOPR-INSPIRED VISUAL ROOM & FLOOR GRID VIEW
+    ═══════════════════════════════════════════════════════════════════════ */
+    function setRoomViewMode(mode) {
+      roomViewMode = mode;
+      const gridBtn = ge('btnRoomGridView');
+      const tblBtn = ge('btnRoomTableView');
+      const gridWrap = ge('visualRoomContainer');
+      const tblWrap = ge('tableRoomContainer');
 
-async function loadBills() {
-  try {
-    const data = await api('GET', '/bills');
-    ge('bodyBills').innerHTML = data.map(r => `<tr>
-      <td>${r.Bill_ID}</td><td class="mono">${r.Registration_Number}</td>
-      <td>${r.Month}</td><td>₹${r.Total_Amount}</td>
-      <td>${actions('bill', r.Bill_ID, r)}</td>
-    </tr>`).join('');
-  } catch(e){}
-}
+      if (mode === 'grid') {
+        gridBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#1E3A8A] shadow-xs transition-all';
+        tblBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition-all';
+        gridWrap.classList.remove('hidden');
+        tblWrap.classList.add('hidden');
+      } else {
+        tblBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#1E3A8A] shadow-xs transition-all';
+        gridBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition-all';
+        tblWrap.classList.remove('hidden');
+        gridWrap.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
 
-async function loadPayments() {
-  try {
-    const data = await api('GET', '/payments');
-    ge('bodyPayments').innerHTML = data.map(r => `<tr>
-      <td>${r.Payment_ID}</td><td>${r.Bill_ID}</td><td>₹${r.Amount}</td>
-      <td>${r.Payment_Date ? r.Payment_Date.substring(0,10) : ''}</td><td>${r.Payment_Mode}</td>
-      <td>${actions('payment', r.Payment_ID, r)}</td>
-    </tr>`).join('');
-  } catch(e){}
-}
+    function setBlockFloor(blockId, floorNum) {
+      if (!blockUIState[blockId]) blockUIState[blockId] = { floor: floorNum, filter: 'all' };
+      blockUIState[blockId].floor = floorNum;
+      renderVisualRooms();
+    }
 
-async function loadComplaints() {
-  try {
-    const data = await api('GET', '/complaints');
-    ge('bodyComplaints').innerHTML = data.map(r => {
-      const pb = r.Priority==='High'?'badge-red':r.Priority==='Medium'?'badge-yellow':'badge-green';
-      const sb = r.Status==='Open'?'badge-red':r.Status==='In Progress'?'badge-yellow':'badge-green';
-      return `<tr>
-        <td>${r.Complaint_ID}</td><td class="mono">${r.Registration_Number}</td>
-        <td>${r.Category}</td><td>${r.Issue}</td>
-        <td><span class="badge ${pb}">${r.Priority}</span></td>
-        <td><span class="badge ${sb}">${r.Status}</span></td>
-        <td>${r.Complaint_Date ? r.Complaint_Date.substring(0,10) : ''}</td>
-        <td>${actions('complaint', r.Complaint_ID, r)}</td>
-      </tr>`;
-    }).join('');
-    const open = data.filter(r => r.Status==='Open').length;
-    ge('complaintBadge').textContent = open;
-    ge('dash-complaints').textContent = open;
-  } catch(e){}
-}
+    function setBlockFilter(blockId, filterKey) {
+      if (!blockUIState[blockId]) blockUIState[blockId] = { floor: 1, filter: filterKey };
+      blockUIState[blockId].filter = filterKey;
+      renderVisualRooms();
+    }
 
-async function loadStaff() {
-  try {
-    const data = await api('GET', '/staff');
-    ge('bodyStaff').innerHTML = data.map(r => `<tr>
-      <td>${r.Staff_ID}</td><td>${r.Name}</td><td>${r.Role}</td><td>${r.Phone}</td><td>${r.Shift}</td>
-      <td>${actions('staff', r.Staff_ID, r)}</td>
-    </tr>`).join('');
-    ge('dash-staff').textContent = data.length;
-  } catch(e){}
-}
+    function addFloorToBlock(blockId) {
+      const blockRooms = STATE.rooms.filter(r => String(r.Block_ID) === String(blockId));
+      const existingFloors = blockRooms.map(r => Number(r.Floor) || 1);
+      const nextFloor = existingFloors.length ? Math.max(...existingFloors) + 1 : 1;
+      if (!blockUIState[blockId]) blockUIState[blockId] = { floor: nextFloor, filter: 'all' };
+      blockUIState[blockId].floor = nextFloor;
+      openAdd('room', { Block_ID: blockId, Floor: nextFloor });
+    }
 
-async function loadAlerts() {
-  try {
-    const data = await api('GET', '/alerts');
-    ge('bodyAlerts').innerHTML = data.map(r => {
-      const col = r.Status==='Active'?'var(--danger)':r.Status==='Resolved'?'var(--success)':'var(--warn)';
-      return `<tr>
-        <td>${r.Alert_ID}</td><td class="mono">${r.Room_ID}</td><td>${r.Alert_Type}</td>
-        <td>${r.Message}</td><td>${r.Alert_Date ? r.Alert_Date.substring(0,10) : ''}</td>
-        <td style="color:${col}">${r.Status}</td>
-        <td>${actions('alert', r.Alert_ID, r)}</td>
-      </tr>`;
-    }).join('');
-    const active = data.filter(r => r.Status==='Active').length;
-    ge('alertBadge').textContent = active;
+    function getRoomCategoryCode(cap) {
+      const c = Number(cap) || 2;
+      if (c === 1) return 'SGL';
+      if (c === 2) return 'SUP';
+      if (c === 3) return 'DLX';
+      return 'DLX-S';
+    }
 
-    // Dashboard recent alerts
-    const recent = data.slice(0,3);
-    ge('dashAlerts').innerHTML = recent.length ? recent.map(r => {
-      const col = r.Status==='Active'?'var(--danger)':r.Status==='Resolved'?'var(--success)':'var(--warn)';
-      const bc = r.Status==='Active'?'badge-red':r.Status==='Resolved'?'badge-green':'badge-yellow';
-      return `<div class="alert-item">
-        <div class="alert-dot" style="background:${col}"></div>
-        <div><div style="font-size:.82rem">${r.Message}</div>
-        <div style="font-size:.7rem;color:var(--muted)">Room ${r.Room_ID} · ${r.Alert_Type}</div></div>
-        <span class="badge ${bc}" style="margin-left:auto;flex-shrink:0">${r.Status}</span>
-      </div>`;
-    }).join('') : '<div style="padding:18px;color:var(--muted);font-size:.82rem">No alerts</div>';
-  } catch(e){}
-}
+    function renderVisualRooms() {
+      const container = ge('visualRoomContainer');
+      if (!container) return;
+      const query = (ge('roomSearchInput')?.value || '').trim().toLowerCase();
 
-async function loadLeaves() {
-  try {
-    const data = await api('GET', '/leaves');
-    ge('bodyLeaves').innerHTML = data.map(r => {
-      const col = r.Status==='Approved'?'var(--success)':r.Status==='Rejected'?'var(--danger)':'var(--warn)';
-      return `<tr>
-        <td>${r.Leave_ID}</td><td class="mono">${r.Registration_Number}</td>
-        <td>${r.From_Date ? r.From_Date.substring(0,10) : ''}</td>
-        <td>${r.To_Date ? r.To_Date.substring(0,10) : ''}</td>
-        <td>${r.Reason}</td>
-        <td style="color:${col}">${r.Status}</td>
-        <td>${actions('leave', r.Leave_ID, r)}</td>
-      </tr>`;
-    }).join('');
+      // Build list of blocks (include any block IDs present on rooms even if not in blocks table)
+      const blocksMap = new Map();
+      STATE.blocks.forEach(b => blocksMap.set(String(b.Block_ID), b));
+      STATE.rooms.forEach(r => {
+        if (!blocksMap.has(String(r.Block_ID))) {
+          blocksMap.set(String(r.Block_ID), { Block_ID: r.Block_ID, Block_Name: `Building ${r.Block_ID}`, Warden_Name: 'Assigned Warden' });
+        }
+      });
 
-    // Dashboard pending leaves
-    const pending = data.filter(r => r.Status==='Pending');
-    ge('dashLeaves').innerHTML = pending.slice(0,5).map(r => `<tr>
-      <td>${r.Registration_Number}</td>
-      <td style="font-size:.75rem;color:var(--muted)">${r.From_Date?r.From_Date.substring(0,10):''} – ${r.To_Date?r.To_Date.substring(0,10):''}</td>
-      <td><span class="badge badge-yellow">Pending</span></td>
-    </tr>`).join('') || '<tr><td colspan="3" style="color:var(--muted);font-size:.82rem;padding:12px 16px">No pending requests</td></tr>';
-  } catch(e){}
-}
+      if (blocksMap.size === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+            <p class="text-sm font-semibold text-slate-700">No blocks or rooms configured yet</p>
+            <p class="text-xs text-slate-400 mt-1">Click "+ Add Block" or "+ Add Room" to start building your floor plan.</p>
+          </div>`;
+        return;
+      }
 
-/* ── DASHBOARD STATS ── */
-async function loadDashStats() {
-  try {
-    const res = await api('GET', '/stats');
-    ge('dash-students').textContent = res.students;
-    ge('dash-rooms').textContent = res.rooms;
-    // complaints & staff updated by their loaders
-  } catch(e){}
-}
+      let html = '';
+      blocksMap.forEach((block, blockId) => {
+        const allBlockRooms = STATE.rooms.filter(r => String(r.Block_ID) === blockId);
+        // Determine available floors (at least Floor 1..4 for visual richness, plus any higher floors in DB)
+        const dbFloors = allBlockRooms.map(r => Number(r.Floor) || 1);
+        const maxFloor = Math.max(4, ...(dbFloors.length ? dbFloors : [1]));
+        const floors = Array.from({ length: maxFloor }, (_, idx) => idx + 1);
 
-/* ── DASHBOARD BLOCKS ── */
-async function loadDashBlocks() {
-  try {
-    const data = await api('GET', '/blocks');
-    ge('dashBlocks').innerHTML = data.map(b => `
-      <div>
-        <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:6px">
-          <span>${b.Block_Name} — Warden: ${b.Warden_Name}</span>
+        if (!blockUIState[blockId]) {
+          // Default to Floor 2 if it has rooms (just like HopR sample!), otherwise first floor with rooms
+          const defaultFloor = dbFloors.includes(2) ? 2 : (dbFloors[0] || 1);
+          blockUIState[blockId] = { floor: defaultFloor, filter: 'all' };
+        }
+        const activeFloor = blockUIState[blockId].floor;
+        const activeFilter = blockUIState[blockId].filter;
+
+        // Filter rooms for this block + active floor + category pill + search query
+        const filteredRooms = allBlockRooms.filter(r => {
+          const matchFloor = query ? true : Number(r.Floor) === Number(activeFloor);
+          const cap = Number(r.Capacity) || 2;
+          const matchCat =
+            activeFilter === 'all' ? true :
+            activeFilter === 'double' ? cap <= 2 :
+            cap >= 3;
+          const matchSearch = !query || String(r.Room_ID).toLowerCase().includes(query);
+          return matchFloor && matchCat && matchSearch;
+        });
+
+        html += `
+          <div class="space-y-4">
+            <!-- Building Title & Warden Meta -->
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">${block.Block_Name}</h2>
+                <span class="px-2.5 py-0.5 rounded-md bg-slate-200/70 text-slate-600 font-mono text-[11px] font-semibold">${blockId}</span>
+              </div>
+              <div class="text-xs text-slate-400">Warden: <span class="font-medium text-slate-600">${block.Warden_Name || '—'}</span></div>
+            </div>
+
+            <!-- HopR Category Filter Tabs (Deep Navy active pill + crisp white bordered inactive pills) -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="setBlockFilter('${blockId}', 'all')"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  activeFilter === 'all'
+                    ? 'bg-[#1E3A8A] text-white shadow-xs'
+                    : 'bg-white text-slate-600 border border-slate-200/90 hover:bg-slate-50'
+                }">
+                <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+                <span>Hostel Room</span>
+              </button>
+              <button onclick="setBlockFilter('${blockId}', 'double')"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  activeFilter === 'double'
+                    ? 'bg-[#1E3A8A] text-white shadow-xs'
+                    : 'bg-white text-slate-600 border border-slate-200/90 hover:bg-slate-50'
+                }">
+                <i data-lucide="bed-double" class="w-3.5 h-3.5"></i>
+                <span>Twin / Standard</span>
+              </button>
+              <button onclick="setBlockFilter('${blockId}', 'suite')"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  activeFilter === 'suite'
+                    ? 'bg-[#1E3A8A] text-white shadow-xs'
+                    : 'bg-white text-slate-600 border border-slate-200/90 hover:bg-slate-50'
+                }">
+                <i data-lucide="door-closed" class="w-3.5 h-3.5"></i>
+                <span>Dorm / Deluxe</span>
+              </button>
+            </div>
+
+            <!-- HopR Horizontal Floor Selector Strip -->
+            <div class="bg-white rounded-xl border border-slate-200/80 px-4 sm:px-6 flex items-center justify-between gap-4 shadow-card overflow-x-auto">
+              <div class="flex items-center gap-6 sm:gap-8">
+                ${floors.map(f => {
+                  const isCurrent = Number(f) === Number(activeFloor) && !query;
+                  return `
+                    <button onclick="setBlockFloor('${blockId}', ${f})"
+                      class="py-4 text-xs sm:text-[13px] whitespace-nowrap border-b-2 transition-all cursor-pointer ${
+                        isCurrent
+                          ? 'border-[#EB6A6A] text-[#EB6A6A] font-bold'
+                          : 'border-transparent text-slate-500 hover:text-slate-800 font-medium'
+                      }">
+                      Floor ${f}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              <button onclick="addFloorToBlock('${blockId}')"
+                class="shrink-0 my-2.5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors cursor-pointer">
+                <i data-lucide="plus" class="w-3.5 h-3.5 text-slate-500"></i>
+                <span>Add Floor</span>
+              </button>
+            </div>
+
+            <!-- HopR Room Cards Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-7 xl:grid-cols-9 gap-3.5">
+              <!-- First Card: "+ Add Room" Card (Directly matching HopR UI sample) -->
+              <button onclick='openAdd("room", { Block_ID: "${blockId}", Floor: ${activeFloor} })'
+                class="bg-white hover:bg-blue-50/30 border border-slate-200/90 hover:border-[#1E3A8A]/50 rounded-xl p-4 min-h-[122px] flex flex-col items-center justify-center gap-2 text-slate-600 hover:text-[#1E3A8A] shadow-card transition-all cursor-pointer group">
+                <div class="w-9 h-9 rounded-lg bg-slate-50 group-hover:bg-blue-50 flex items-center justify-center transition-colors">
+                  <i data-lucide="door-open" class="w-5 h-5 text-slate-500 group-hover:text-[#1E3A8A]"></i>
+                </div>
+                <span class="text-xs font-semibold tracking-tight">+ Add Room</span>
+              </button>
+
+              <!-- Individual Room Cards -->
+              ${filteredRooms.map(room => {
+                const occupants = STATE.students.filter(s => String(s.Room_ID) === String(room.Room_ID));
+                const cap = Number(room.Capacity) || 2;
+                const isFull = occupants.length >= cap;
+                const catCode = getRoomCategoryCode(cap);
+                const roomJson = JSON.stringify(room).replace(/'/g, "&#39;");
+
+                return `
+                  <div onclick='openRoomDetail(${roomJson})'
+                    class="relative group bg-white border border-slate-200/90 hover:border-[#1E3A8A]/40 rounded-xl p-4 min-h-[122px] flex flex-col items-center justify-center text-center shadow-card hover:shadow-card-hover transition-all cursor-pointer">
+                    
+                    <!-- Top-right quick hover Edit / Delete actions -->
+                    <div onclick="event.stopPropagation()" class="opacity-0 group-hover:opacity-100 transition-opacity absolute top-1.5 right-1.5 flex items-center gap-1 bg-white/95 backdrop-blur-xs rounded-md p-0.5 border border-slate-100 shadow-xs">
+                      <button title="Edit Room" onclick='openEdit("room", ${roomJson})' class="p-1 text-slate-400 hover:text-[#1E3A8A] rounded">
+                        <i data-lucide="pencil" class="w-3 h-3"></i>
+                      </button>
+                      <button title="Delete Room" onclick="deleteRow('room','${room.Room_ID}','loadRooms')" class="p-1 text-slate-400 hover:text-[#EB6A6A] rounded">
+                        <i data-lucide="trash-2" class="w-3 h-3"></i>
+                      </button>
+                    </div>
+
+                    <!-- Occupancy indicator dot -->
+                    <span title="${occupants.length}/${cap} Occupied" class="absolute top-2.5 left-2.5 w-2 h-2 rounded-full ${isFull ? 'bg-[#EB6A6A]' : occupants.length > 0 ? 'bg-amber-400' : 'bg-emerald-400'}"></span>
+
+                    <span class="text-[11px] font-medium text-slate-400">Room no</span>
+                    <div class="text-xl font-extrabold text-[#1E3A8A] tracking-tight my-1">${room.Room_ID}</div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                      ${catCode} · ${occupants.length}/${cap}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      lucide.createIcons();
+    }
+
+    /* ── ROOM DETAIL INSPECTOR MODAL ── */
+    function openRoomDetail(room) {
+      const occupants = STATE.students.filter(s => String(s.Room_ID) === String(room.Room_ID));
+      const roomApps = STATE.appliances.filter(a => String(a.Room_ID) === String(room.Room_ID));
+
+      ge('rdBlockFloor').textContent = `Block ${room.Block_ID} · Floor ${room.Floor}`;
+      ge('rdRoomTitle').textContent = `Room ${room.Room_ID}`;
+
+      ge('rdBody').innerHTML = `
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-[10px] font-semibold uppercase text-slate-400">Capacity</div>
+            <div class="text-lg font-bold text-slate-800 mt-0.5">${room.Capacity} Beds</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-[10px] font-semibold uppercase text-slate-400">Occupied</div>
+            <div class="text-lg font-bold text-[#1E3A8A] mt-0.5">${occupants.length} / ${room.Capacity}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="text-[10px] font-semibold uppercase text-slate-400">Tier</div>
+            <div class="text-lg font-bold text-[#EB6A6A] mt-0.5">${getRoomCategoryCode(room.Capacity)}</div>
+          </div>
         </div>
-        <div class="meter"><div class="meter-fill" style="width:70%;background:var(--accent)"></div></div>
-      </div>`).join('') || '<div style="color:var(--muted);font-size:.82rem">No blocks found</div>';
-  } catch(e){}
-}
 
-/* ── DASHBOARD DATE ── */
-ge('dashDate').textContent = "Here's what's happening at your hostel today — " +
-  new Date().toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+        <div>
+          <div class="text-xs font-bold text-slate-800 mb-2">Assigned Residents (${occupants.length})</div>
+          ${occupants.length ? `
+            <div class="space-y-2">
+              ${occupants.map(s => `
+                <div class="flex items-center justify-between p-2.5 rounded-xl border border-slate-100 bg-slate-50/50">
+                  <div>
+                    <div class="text-xs font-semibold text-slate-800">${s.Name}</div>
+                    <div class="text-[11px] font-mono text-slate-400">${s.Registration_Number} · ${s.Department}</div>
+                  </div>
+                  <span class="text-[11px] text-slate-500">${s.Phone || ''}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : `<div class="text-xs text-slate-400 italic py-2">No students currently assigned to this room.</div>`}
+        </div>
 
-/* ── INITIAL LOAD ── */
-loadDashStats();
-loadDashBlocks();
-loadBlocks();
-loadRooms();
-loadStudents();
-loadVisitors();
-loadAppliances();
-loadUsage();
-loadBills();
-loadPayments();
-loadComplaints();
-loadStaff();
-loadAlerts();
-loadLeaves();
-</script>
+        <div>
+          <div class="text-xs font-bold text-slate-800 mb-2">Installed Appliances (${roomApps.length})</div>
+          ${roomApps.length ? `
+            <div class="flex flex-wrap gap-2">
+              ${roomApps.map(a => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border ${a.Status === 'ON' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-slate-50 border-slate-200 text-slate-500'}">
+                  <span>${a.Type} (${a.Power_Rating}W)</span>
+                  <span class="font-bold">· ${a.Status}</span>
+                </span>
+              `).join('')}
+            </div>
+          ` : `<div class="text-xs text-slate-400 italic">No appliances registered for this room.</div>`}
+        </div>
+      `;
+
+      ge('rdEditBtn').onclick = () => {
+        closeRoomDetail();
+        openEdit('room', room);
+      };
+
+      ge('roomDetailModal').classList.remove('hidden');
+      ge('roomDetailModal').classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeRoomDetail() {
+      ge('roomDetailModal').classList.add('hidden');
+      ge('roomDetailModal').classList.remove('flex');
+    }
+    ge('roomDetailModal').addEventListener('click', e => { if (e.target === ge('roomDetailModal')) closeRoomDetail(); });
+
+    /* ═══════════════════════════════════════════════════════════════════════
+       3. SHARED MODAL ENGINE (100% Preserved Schemas & Payloads)
+    ═══════════════════════════════════════════════════════════════════════ */
+    let _currentEntity = null;
+    let _editingId = null;
+
+    function field(label, id, type = 'text', opts = null, full = false) {
+      return { label, id, type, opts, full };
+    }
+
+    const ENTITIES = {
+      block: {
+        title: 'Block',
+        pkField: 'Block_ID',
+        apiPath: '/blocks',
+        loadFn: 'loadBlocks',
+        fields: () => [
+          field('Block ID', 'f_block_id'),
+          field('Block Name', 'f_block_name'),
+          field('Warden Name', 'f_warden_name', 'text', null, true)
+        ],
+        getBody: () => ({
+          Block_ID: gv('f_block_id'),
+          Block_Name: gv('f_block_name'),
+          Warden_Name: gv('f_warden_name')
+        }),
+        fillEdit: (row) => {
+          sv('f_block_id', row.Block_ID);
+          sv('f_block_name', row.Block_Name);
+          sv('f_warden_name', row.Warden_Name);
+        }
+      },
+
+      room: {
+        title: 'Room',
+        pkField: 'Room_ID',
+        apiPath: '/rooms',
+        loadFn: 'loadRooms',
+        fields: () => [
+          field('Room ID', 'f_room_id'),
+          field('Block ID', 'f_room_block'),
+          field('Floor', 'f_room_floor', 'number'),
+          field('Capacity', 'f_room_cap', 'number')
+        ],
+        getBody: () => ({
+          Room_ID: gv('f_room_id'),
+          Block_ID: gv('f_room_block'),
+          Floor: gv('f_room_floor'),
+          Capacity: gv('f_room_cap')
+        }),
+        fillEdit: (row) => {
+          sv('f_room_id', row.Room_ID);
+          sv('f_room_block', row.Block_ID);
+          sv('f_room_floor', row.Floor);
+          sv('f_room_cap', row.Capacity);
+        }
+      },
+
+      student: {
+        title: 'Student',
+        pkField: 'Registration_Number',
+        apiPath: '/students',
+        loadFn: 'loadStudents',
+        fields: () => [
+          field('Registration No.', 'f_s_reg'),
+          field('Name', 'f_s_name'),
+          field('Department', 'f_s_dept', 'select', ['CSE', 'ECE', 'MECH', 'CIVIL', 'IT', 'EEE']),
+          field('Year', 'f_s_year', 'select', ['1', '2', '3', '4']),
+          field('Phone', 'f_s_phone'),
+          field('Email', 'f_s_email', 'email'),
+          field('Room ID', 'f_s_room'),
+          field('Password', 'f_s_pass', 'password')
+        ],
+        getBody: () => ({
+          Registration_Number: gv('f_s_reg'),
+          Name: gv('f_s_name'),
+          Department: gv('f_s_dept'),
+          Year: gv('f_s_year'),
+          Phone: gv('f_s_phone'),
+          Email: gv('f_s_email'),
+          Room_ID: gv('f_s_room'),
+          Password: gv('f_s_pass')
+        }),
+        fillEdit: (row) => {
+          sv('f_s_reg', row.Registration_Number);
+          sv('f_s_name', row.Name);
+          sv('f_s_dept', row.Department);
+          sv('f_s_year', row.Year);
+          sv('f_s_phone', row.Phone);
+          sv('f_s_email', row.Email);
+          sv('f_s_room', row.Room_ID);
+          sv('f_s_pass', '');
+        }
+      },
+
+      visitor: {
+        title: 'Visitor',
+        pkField: 'Visitor_ID',
+        apiPath: '/visitors',
+        loadFn: 'loadVisitors',
+        fields: () => [
+          field('Visitor ID', 'f_v_id'),
+          field('Name', 'f_v_name'),
+          field('Phone', 'f_v_phone'),
+          field('Visiting (Reg. No.)', 'f_v_reg'),
+          field('In Time', 'f_v_in', 'time'),
+          field('Out Time', 'f_v_out', 'time'),
+          field('Purpose', 'f_v_purpose', 'select', ['Family', 'Friend', 'Official', 'Medical', 'Other'], true)
+        ],
+        getBody: () => ({
+          Visitor_ID: gv('f_v_id'),
+          Name: gv('f_v_name'),
+          Phone: gv('f_v_phone'),
+          Registration_Number: gv('f_v_reg'),
+          In_Time: gv('f_v_in'),
+          Out_Time: gv('f_v_out'),
+          Purpose: gv('f_v_purpose')
+        }),
+        fillEdit: (row) => {
+          sv('f_v_id', row.Visitor_ID);
+          sv('f_v_name', row.Name);
+          sv('f_v_phone', row.Phone);
+          sv('f_v_reg', row.Registration_Number);
+          sv('f_v_in', row.In_Time);
+          sv('f_v_out', row.Out_Time);
+          sv('f_v_purpose', row.Purpose);
+        }
+      },
+
+      appliance: {
+        title: 'Appliance',
+        pkField: 'Appliance_ID',
+        apiPath: '/appliances',
+        loadFn: 'loadAppliances',
+        fields: () => [
+          field('Appliance ID', 'f_a_id'),
+          field('Room ID', 'f_a_room'),
+          field('Type', 'f_a_type', 'select', ['Fan', 'Light', 'AC', 'Geyser']),
+          field('Power Rating (W)', 'f_a_power', 'number'),
+          field('Status', 'f_a_status', 'select', ['ON', 'OFF'], true)
+        ],
+        getBody: () => ({
+          Appliance_ID: gv('f_a_id'),
+          Room_ID: gv('f_a_room'),
+          Type: gv('f_a_type'),
+          Power_Rating: gv('f_a_power'),
+          Status: gv('f_a_status')
+        }),
+        fillEdit: (row) => {
+          sv('f_a_id', row.Appliance_ID);
+          sv('f_a_room', row.Room_ID);
+          sv('f_a_type', row.Type);
+          sv('f_a_power', row.Power_Rating);
+          sv('f_a_status', row.Status);
+        }
+      },
+
+      usage: {
+        title: 'Usage Record',
+        pkField: 'Usage_ID',
+        apiPath: '/usage',
+        loadFn: 'loadUsage',
+        fields: () => [
+          field('Usage ID', 'f_u_id'),
+          field('Appliance ID', 'f_u_app'),
+          field('Units Used (kWh)', 'f_u_units', 'number'),
+          field('Usage Date', 'f_u_date', 'date')
+        ],
+        getBody: () => ({
+          Usage_ID: gv('f_u_id'),
+          Appliance_ID: gv('f_u_app'),
+          Units_Used: gv('f_u_units'),
+          Usage_Date: gv('f_u_date')
+        }),
+        fillEdit: (row) => {
+          sv('f_u_id', row.Usage_ID);
+          sv('f_u_app', row.Appliance_ID);
+          sv('f_u_units', row.Units_Used);
+          sv('f_u_date', row.Usage_Date ? row.Usage_Date.substring(0, 10) : '');
+        }
+      },
+
+      bill: {
+        title: 'Bill',
+        pkField: 'Bill_ID',
+        apiPath: '/bills',
+        loadFn: 'loadBills',
+        fields: () => [
+          field('Bill ID', 'f_b_id'),
+          field('Student Reg. No.', 'f_b_reg'),
+          field('Month', 'f_b_month', 'select', ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']),
+          field('Total Amount (₹)', 'f_b_amount', 'number')
+        ],
+        getBody: () => ({
+          Bill_ID: gv('f_b_id'),
+          Registration_Number: gv('f_b_reg'),
+          Month: gv('f_b_month'),
+          Total_Amount: gv('f_b_amount')
+        }),
+        fillEdit: (row) => {
+          sv('f_b_id', row.Bill_ID);
+          sv('f_b_reg', row.Registration_Number);
+          sv('f_b_month', row.Month);
+          sv('f_b_amount', row.Total_Amount);
+        }
+      },
+
+      payment: {
+        title: 'Payment',
+        pkField: 'Payment_ID',
+        apiPath: '/payments',
+        loadFn: 'loadPayments',
+        fields: () => [
+          field('Payment ID', 'f_p_id'),
+          field('Bill ID', 'f_p_bill'),
+          field('Amount (₹)', 'f_p_amount', 'number'),
+          field('Payment Date', 'f_p_date', 'date'),
+          field('Payment Mode', 'f_p_mode', 'select', ['UPI', 'Cash', 'NEFT', 'Card', 'Cheque'], true)
+        ],
+        getBody: () => ({
+          Payment_ID: gv('f_p_id'),
+          Bill_ID: gv('f_p_bill'),
+          Amount: gv('f_p_amount'),
+          Payment_Date: gv('f_p_date'),
+          Payment_Mode: gv('f_p_mode')
+        }),
+        fillEdit: (row) => {
+          sv('f_p_id', row.Payment_ID);
+          sv('f_p_bill', row.Bill_ID);
+          sv('f_p_amount', row.Amount);
+          sv('f_p_date', row.Payment_Date ? row.Payment_Date.substring(0, 10) : '');
+          sv('f_p_mode', row.Payment_Mode);
+        }
+      },
+
+      complaint: {
+        title: 'Complaint',
+        pkField: 'Complaint_ID',
+        apiPath: '/complaints',
+        loadFn: 'loadComplaints',
+        fields: () => [
+          field('Complaint ID', 'f_c_id'),
+          field('Student Reg. No.', 'f_c_reg'),
+          field('Category', 'f_c_cat', 'select', ['Plumbing', 'Electrical', 'Housekeeping', 'Network', 'Furniture', 'Other']),
+          field('Priority', 'f_c_pri', 'select', ['High', 'Medium', 'Low']),
+          field('Status', 'f_c_status', 'select', ['Open', 'In Progress', 'Resolved']),
+          field('Date', 'f_c_date', 'date'),
+          field('Issue Description', 'f_c_issue', 'textarea', null, true)
+        ],
+        getBody: () => ({
+          Complaint_ID: gv('f_c_id'),
+          Registration_Number: gv('f_c_reg'),
+          Category: gv('f_c_cat'),
+          Priority: gv('f_c_pri'),
+          Status: gv('f_c_status'),
+          Complaint_Date: gv('f_c_date'),
+          Issue: gv('f_c_issue')
+        }),
+        fillEdit: (row) => {
+          sv('f_c_id', row.Complaint_ID);
+          sv('f_c_reg', row.Registration_Number);
+          sv('f_c_cat', row.Category);
+          sv('f_c_pri', row.Priority);
+          sv('f_c_status', row.Status);
+          sv('f_c_date', row.Complaint_Date ? row.Complaint_Date.substring(0, 10) : '');
+          sv('f_c_issue', row.Issue);
+        }
+      },
+
+      staff: {
+        title: 'Staff',
+        pkField: 'Staff_ID',
+        apiPath: '/staff',
+        loadFn: 'loadStaff',
+        fields: () => [
+          field('Staff ID', 'f_st_id'),
+          field('Name', 'f_st_name'),
+          field('Role', 'f_st_role'),
+          field('Phone', 'f_st_phone'),
+          field('Shift', 'f_st_shift', 'select', ['Morning', 'Evening', 'Night'], true)
+        ],
+        getBody: () => ({
+          Staff_ID: gv('f_st_id'),
+          Name: gv('f_st_name'),
+          Role: gv('f_st_role'),
+          Phone: gv('f_st_phone'),
+          Shift: gv('f_st_shift')
+        }),
+        fillEdit: (row) => {
+          sv('f_st_id', row.Staff_ID);
+          sv('f_st_name', row.Name);
+          sv('f_st_role', row.Role);
+          sv('f_st_phone', row.Phone);
+          sv('f_st_shift', row.Shift);
+        }
+      },
+
+      alert: {
+        title: 'Alert',
+        pkField: 'Alert_ID',
+        apiPath: '/alerts',
+        loadFn: 'loadAlerts',
+        fields: () => [
+          field('Alert ID', 'f_al_id'),
+          field('Room ID', 'f_al_room'),
+          field('Alert Type', 'f_al_type', 'select', ['Electricity', 'Security', 'Maintenance', 'Water', 'Fire']),
+          field('Status', 'f_al_status', 'select', ['Active', 'Acknowledged', 'Resolved']),
+          field('Date & Time', 'f_al_date', 'datetime-local', null, true),
+          field('Message', 'f_al_msg', 'textarea', null, true)
+        ],
+        getBody: () => ({
+          Alert_ID: gv('f_al_id'),
+          Room_ID: gv('f_al_room'),
+          Alert_Type: gv('f_al_type'),
+          Status: gv('f_al_status'),
+          Alert_Date: gv('f_al_date'),
+          Message: gv('f_al_msg')
+        }),
+        fillEdit: (row) => {
+          sv('f_al_id', row.Alert_ID);
+          sv('f_al_room', row.Room_ID);
+          sv('f_al_type', row.Alert_Type);
+          sv('f_al_status', row.Status);
+          sv('f_al_date', row.Alert_Date ? row.Alert_Date.substring(0, 16) : '');
+          sv('f_al_msg', row.Message);
+        }
+      },
+
+      leave: {
+        title: 'Leave Request',
+        pkField: 'Leave_ID',
+        apiPath: '/leaves',
+        loadFn: 'loadLeaves',
+        fields: () => [
+          field('Leave ID', 'f_l_id'),
+          field('Student Reg. No.', 'f_l_reg'),
+          field('From Date', 'f_l_from', 'date'),
+          field('To Date', 'f_l_to', 'date'),
+          field('Status', 'f_l_status', 'select', ['Pending', 'Approved', 'Rejected']),
+          field('Reason', 'f_l_reason', 'textarea', null, true)
+        ],
+        getBody: () => ({
+          Leave_ID: gv('f_l_id'),
+          Registration_Number: gv('f_l_reg'),
+          From_Date: gv('f_l_from'),
+          To_Date: gv('f_l_to'),
+          Status: gv('f_l_status'),
+          Reason: gv('f_l_reason')
+        }),
+        fillEdit: (row) => {
+          sv('f_l_id', row.Leave_ID);
+          sv('f_l_reg', row.Registration_Number);
+          sv('f_l_from', row.From_Date ? row.From_Date.substring(0, 10) : '');
+          sv('f_l_to', row.To_Date ? row.To_Date.substring(0, 10) : '');
+          sv('f_l_status', row.Status);
+          sv('f_l_reason', row.Reason);
+        }
+      }
+    };
+
+    function renderFields(entityKey, isEdit) {
+      const entity = ENTITIES[entityKey];
+      const container = ge('modalFields');
+      container.innerHTML = '';
+
+      entity.fields().forEach(f => {
+        const div = document.createElement('div');
+        div.className = 'flex flex-col gap-1.5 ' + (f.full ? 'sm:col-span-2' : '');
+
+        const lbl = document.createElement('label');
+        lbl.className = 'text-[11px] font-bold uppercase tracking-wider text-slate-500';
+        lbl.textContent = f.label;
+        div.appendChild(lbl);
+
+        let el;
+        const baseInputClass = 'w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2 text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[#1E3A8A] focus:ring-2 focus:ring-[#1E3A8A]/10 transition-all disabled:opacity-60 disabled:bg-slate-100';
+
+        if (f.type === 'select' && f.opts) {
+          el = document.createElement('select');
+          el.className = baseInputClass;
+          f.opts.forEach(o => {
+            const opt = document.createElement('option');
+            opt.value = o;
+            opt.textContent = o;
+            el.appendChild(opt);
+          });
+        } else if (f.type === 'textarea') {
+          el = document.createElement('textarea');
+          el.className = baseInputClass + ' min-h-[84px] resize-y';
+          el.placeholder = 'Enter ' + f.label.toLowerCase() + '...';
+        } else {
+          el = document.createElement('input');
+          el.type = f.type;
+          el.className = baseInputClass;
+          el.placeholder = f.label;
+        }
+        el.id = f.id;
+        div.appendChild(el);
+        container.appendChild(div);
+      });
+
+      if (isEdit) {
+        const firstId = entity.fields()[0].id;
+        if (ge(firstId)) ge(firstId).disabled = true;
+      }
+    }
+
+    function openAdd(entityKey, prefill = null) {
+      _currentEntity = entityKey;
+      _editingId = null;
+      const entity = ENTITIES[entityKey];
+      ge('modalHeading').textContent = 'Add ' + entity.title;
+      ge('modalSaveBtn').textContent = 'Save ' + entity.title;
+      renderFields(entityKey, false);
+
+      // Optional prefill (e.g. clicking "+ Add Room" inside Block B01 Floor 2!)
+      if (prefill) {
+        if (prefill.Block_ID) sv('f_room_block', prefill.Block_ID);
+        if (prefill.Floor) sv('f_room_floor', prefill.Floor);
+        if (!prefill.Capacity) sv('f_room_cap', 2);
+      }
+
+      ge('mainModal').classList.remove('hidden');
+      ge('mainModal').classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function openEdit(entityKey, row) {
+      _currentEntity = entityKey;
+      _editingId = row[ENTITIES[entityKey].pkField];
+      const entity = ENTITIES[entityKey];
+      ge('modalHeading').textContent = 'Edit ' + entity.title;
+      ge('modalSaveBtn').textContent = 'Update ' + entity.title;
+      renderFields(entityKey, true);
+      entity.fillEdit(row);
+      ge('mainModal').classList.remove('hidden');
+      ge('mainModal').classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeMainModal() {
+      ge('mainModal').classList.add('hidden');
+      ge('mainModal').classList.remove('flex');
+      _currentEntity = null;
+      _editingId = null;
+    }
+    ge('mainModal').addEventListener('click', e => { if (e.target === ge('mainModal')) closeMainModal(); });
+
+    ge('modalSaveBtn').onclick = async () => {
+      if (!_currentEntity) return;
+      const entity = ENTITIES[_currentEntity];
+      const body = entity.getBody();
+      const pk = body[entity.pkField];
+
+      try {
+        if (_editingId != null) {
+          const res = await api('PUT', `${entity.apiPath}/${_editingId}`, body);
+          if (res.error) return toast('Error: ' + res.error, 'error');
+          toast(entity.title + ' updated successfully!');
+        } else {
+          if (!pk) return toast('Please enter a valid ID', 'error');
+          const res = await api('POST', entity.apiPath, body);
+          if (res.error) return toast('Error: ' + res.error, 'error');
+          toast(entity.title + ' added successfully!');
+        }
+        closeMainModal();
+        await window[entity.loadFn]();
+        await loadDashStats();
+        if (entity.loadFn === 'loadBlocks') await loadDashBlocks();
+      } catch (e) { /* handled */ }
+    };
+
+    /* ── CUSTOM DELETE MODAL (Replaces native confirm()) ── */
+    let _pendingDelete = null;
+
+    function deleteRow(entityKey, id, loadFn) {
+      _pendingDelete = { entityKey, id, loadFn };
+      ge('deleteModalText').textContent = `Are you sure you want to delete record "${id}"? This action cannot be undone.`;
+      ge('deleteModal').classList.remove('hidden');
+      ge('deleteModal').classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeDeleteModal() {
+      ge('deleteModal').classList.add('hidden');
+      ge('deleteModal').classList.remove('flex');
+      _pendingDelete = null;
+    }
+    ge('deleteModal').addEventListener('click', e => { if (e.target === ge('deleteModal')) closeDeleteModal(); });
+
+    ge('confirmDeleteBtn').onclick = async () => {
+      if (!_pendingDelete) return;
+      const { entityKey, id, loadFn } = _pendingDelete;
+      closeDeleteModal();
+      try {
+        const entity = ENTITIES[entityKey];
+        const res = await api('DELETE', `${entity.apiPath}/${id}`);
+        if (res.error) return toast('Error: ' + res.error, 'error');
+        toast('Record deleted.');
+        await window[loadFn]();
+        await loadDashStats();
+        if (loadFn === 'loadBlocks') await loadDashBlocks();
+      } catch (e) { /* handled */ }
+    };
+
+    /* ── ACTION BUTTONS HELPER ── */
+    function actions(entityKey, id, row) {
+      const safeJson = JSON.stringify(row).replace(/'/g, "&#39;");
+      return `
+        <div class="inline-flex items-center justify-end gap-1.5">
+          <button title="Edit" onclick='openEdit("${entityKey}", ${safeJson})'
+            class="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-[#1E3A8A] hover:border-[#1E3A8A]/40 hover:bg-blue-50/40 transition-colors cursor-pointer">
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+          </button>
+          <button title="Delete" onclick="deleteRow('${entityKey}','${id}','${ENTITIES[entityKey].loadFn}')"
+            class="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-[#EB6A6A] hover:border-[#EB6A6A]/40 hover:bg-rose-50/40 transition-colors cursor-pointer">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════
+       4. DATA LOADERS FOR ALL 12 MODULES + DASHBOARD
+    ═══════════════════════════════════════════════════════════════════════ */
+    async function loadBlocks() {
+      try {
+        const data = await api('GET', '/blocks');
+        STATE.blocks = data;
+        ge('bodyBlocks').innerHTML = data.map(r => `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-3.5 px-6 font-mono text-xs font-semibold text-[#1E3A8A]">${r.Block_ID}</td>
+            <td class="py-3.5 px-6 font-semibold text-slate-800">${r.Block_Name}</td>
+            <td class="py-3.5 px-6 text-slate-600">${r.Warden_Name}</td>
+            <td class="py-3.5 px-6 text-right">${actions('block', r.Block_ID, r)}</td>
+          </tr>
+        `).join('');
+        renderVisualRooms();
+        lucide.createIcons();
+      } catch (e) {}
+    }
+
+    async function loadRooms() {
+      try {
+        const data = await api('GET', '/rooms');
+        STATE.rooms = data;
+        ge('bodyRooms').innerHTML = data.map(r => {
+          const occ = STATE.students.filter(s => String(s.Room_ID) === String(r.Room_ID)).length;
+          return `
+            <tr class="hover:bg-slate-50/80 transition-colors">
+              <td class="py-3.5 px-6 font-mono text-xs font-bold text-[#1E3A8A]">${r.Room_ID}</td>
+              <td class="py-3.5 px-6 font-medium text-slate-700">${r.Block_ID}</td>
+              <td class="py-3.5 px-6 text-slate-600">Floor ${r.Floor}</td>
+              <td class="py-3.5 px-6 text-slate-600">${r.Capacity} Beds</td>
+              <td class="py-3.5 px-6">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${occ >= r.Capacity ? 'bg-rose-50 text-[#EB6A6A]' : 'bg-emerald-50 text-emerald-700'}">
+                  ${occ} / ${r.Capacity} Occupied
+                </span>
+              </td>
+              <td class="py-3.5 px-6 text-right">${actions('room', r.Room_ID, r)}</td>
+            </tr>
+          `;
+        }).join('');
+        renderVisualRooms();
+        lucide.createIcons();
+      } catch (e) {}
+    }
+
+    async function loadStudents() {
+      try {
+        const data = await api('GET', '/students');
+        STATE.students = data;
+        ge('bodyStudents').innerHTML = data.map(r => `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-3.5 px-5 font-mono text-xs font-semibold text-[#1E3A8A]">${r.Registration_Number}</td>
+            <td class="py-3.5 px-5 font-semibold text-slate-800">${r.Name}</td>
+            <td class="py-3.5 px-5"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold">${r.Department}</span></td>
+            <td class="py-3.5 px-5 text-slate-600">Year ${r.Year}</td>
+            <td class="py-3.5 px-5 font-mono text-xs font-semibold text-slate-700">${r.Room_ID}</td>
+            <td class="py-3.5 px-5 text-slate-600 text-xs">${r.Phone || '—'}</td>
+            <td class="py-3.5 px-5 text-slate-500 text-xs">${r.Email || '—'}</td>
+            <td class="py-3.5 px-5 text-right">${actions('student', r.Registration_Number, r)}</td>
+          </tr>
+        `).join('');
+        renderVisualRooms();
+        lucide.createIcons();
+      } catch (e) {}
+    }
+
+    async function loadVisitors() {
+      try {
+        const data = await api('GET', '/visitors');
+        ge('bodyVisitors').innerHTML = data.map(r => `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-3.5 px-5 font-mono text-xs font-semibold text-slate-600">${r.Visitor_ID}</td>
+            <td class="py-3.5 px-5 font-semibold text-slate-800">${r.Name}</td>
+            <td class="py-3.5 px-5 text-xs text-slate-600">${r.Phone || '—'}</td>
+            <td class="py-3.5 px-5 font-mono text-xs font-semibold text-[#1E3A8A]">${r.Registration_Number}</td>
+            <td class="py-3.5 px-5 text-xs text-slate-600">${r.In_Time || '—'}</td>
+            <td class="py-3.5 px-5 text-xs text-slate-600">${r.Out_Time || '<span class="text-amber-600 font-semibold">Inside</span>'}</td>
+            <td class="py-3.5 px-5"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-[#1E3A8A]">${r.Purpose}</span></td>
+            <td class="py-3.5 px-5 text-right">${actions('visitor', r.Visitor_ID, r)}</td>
+          </tr>
+        `).join('');
+        lucide.createIcons();
+      } catch (e) {}
+    }
+
+    async function loadAppliances() {
+      try {
+        const data = await api('GET', '/appliances');
+        STATE.appliances = data;
+        ge('bodyAppliances').innerHTML = data.map(r => `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-3.5 px-6 font-mono text-xs font-semibold text-slate-600">${r.Appliance_ID}</td>
+            <td class="py-3.5 px-6 font-mono text-xs font-bold text-[#1E3A8A]">${r.Room_ID}</td>
+            <td class="py-3.5 px-6 font-semibold text-slate-800">${r.Type}</td>
+            <td class="py-3.5 px-6 text-slate-600 font-mono text-xs">${r.Power_Rating} W</td>
+            <td class="py-3.5 px-6">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${r.Status === 'ON' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
+                <span class="w-1.5 h-1.5 rounded-full ${r.Status === 'ON' ? 'bg-emerald-500' : 'bg-slate-400'}"></span>
+                ${r.Status}
+              </span>
+            </td>
+            <td class="py-3.5 px-6 text-right">${actions('appliance', r.Appliance_ID, r)}</td>
+          </tr>
+        `).join('');
+        lucide.createIcons();
+      } catch (e) {}
+    }
+
+    async function loadUsage() {
+      try {
+        const data = await api('GET', '/usage');
+        ge('bodyUsage').innerHTML = data.map(r => `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-3.5 px-6 font-mono text-xs font-semibold text-slate-600">${r.Usage_ID}</td>
+            <td class="py-3.5 px-6 font-mono text-xs font-bold text-[#1E3A8A]">${r.Appliance_ID}</td>
+            <td class="py-3.5 px-6 font-semibold text-slate-800">${r.Units_Used} kWh</td>
+            <td class="py-3.5 px-6 text-xs text-slate-500">${r.Usage_Date ? r.Usage_Date.substring(0, 10) : ''}</td>
+            <td class="py-3.5 px-6 text-right">${actions('usage', r.Usage_ID, r)}</td>
+          </tr>
+        `).join('');
+        lucide.createIcons();
+      } catch (e) {}
+    }
+
+    async function loadBills() {
+      try {
+        const data = await api('GET', '/bills');
+        ge('bodyBills').innerHTML = data.map(r => `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-3.5 px-6 font-mono text-xs font-semibold text-slate-600">${r.Bill_ID}</td>
+            <td class="py-3.5 px-6 font-mono text-xs font-bold text-[#1E3A8A]">${r.Registration_Number}</td>
+            <td class="py-3.5 px-6 text-slate-700 font-medium">${r.Month}</td>
+            <td class="py-3.5 px-6 font-bold text-slate-900">₹${Number(r.Total_Amount).toLocaleString('en-IN')}</td>
+            <td class="py-3.5 px-6 text-right">${actions('bill', r.Bill_ID, r)}</td>
+          </tr>
+        `).join('');
+        lucide.createIcons();
+      } catch (e) {}
+    }
+
+    async function loadPayments() {
+      try {
+        const data = await api('GET', '/payments');
+        ge('bodyPayments').innerHTML = data.map(r => `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-3.5 px-6 font-mono text-xs font-semibold text-slate-600">${r.Payment_ID}</td>
+            <td class="py-3.5 px-6 font-mono text-xs font-bold text-[#1E3A8A]">${r.Bill_ID}</td>
+            <td class="py-3.5 px-6 font-bold text-emerald-700">₹${Number(r.Amount).toLocaleString('en-IN')}</td>
+            <td class="py-3.5 px-6 text-xs text-slate-500">${r.Payment_Date ? r.Payment_Date.substring(0, 10) : ''}</td>
+            <td class="py-3.5 px-6"><span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold">${r.Payment_Mode}</span></td>
+            <td class="py-3.5 px-6 text-right">${actions('payment', r.Payment_ID, r)}</td>
+          </tr>
+        `).join('');
+        lucide.createIcons();
+      } catch (e) {}
+    }
+
+    async function loadComplaints() {
+      try {
+        const data = await api('GET', '/complaints');
+        ge('bodyComplaints').innerHTML = data.map(r => {
+          const pb = r.Priority === 'High'
+            ? 'bg-rose-50 text-[#EB6A6A]'
+            : r.Priority === 'Medium'
+              ? 'bg-amber-50 text-amber-700'
+              : 'bg-emerald-50 text-emerald-700';
+          const sb = r.Status === 'Open'
+            ? 'bg-rose-50 text-[#EB6A6A]'
+            : r.Status === 'In Progress'
+              ? 'bg-amber-50 text-amber-700'
+              : 'bg-emerald-50 text-emerald-700';
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition-colors">
+              <td class="py-3.5 px-5 font-mono text-xs font-semibold text-slate-600">${r.Complaint_ID}</td>
+              <td class="py-3.5 px-5 font-mono text-xs font-bold text-[#1E3A8A]">${r.Registration_Number}</td>
+              <td class="py-3.5 px-5 font-medium text-slate-700">${r.Category}</td>
+              <td class="py-3.5 px-5 text-slate-600 max-w-xs truncate" title="${r.Issue}">${r.Issue}</td>
+              <td class="py-3.5 px-5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${pb}">${r.Priority}</span></td>
+              <td class="py-3.5 px-5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${sb}">${r.Status}</span></td>
+              <td class="py-3.5 px-5 text-xs text-slate-500">${r.Complaint_Date ? r.Complaint_Date.substring(0, 10) : ''}</td>
+              <td class="py-3.5 px-5 text-right">${actions('complaint', r.Complaint_ID, r)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const open = data.filter(r => r.Status === 'Open').length;
+        ge('complaintBadge').textContent = open;
+        ge('dash-complaints').textContent = open;
+        lucide.createIcons();
+      } catch (e) {}
+    }
+
+    async function loadStaff() {
+      try {
+        const data = await api('GET', '/staff');
+        ge('bodyStaff').innerHTML = data.map(r => `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-3.5 px-6 font-mono text-xs font-semibold text-slate-600">${r.Staff_ID}</td>
+            <td class="py-3.5 px-6 font-semibold text-slate-800">${r.Name}</td>
+            <td class="py-3.5 px-6 text-slate-600">${r.Role}</td>
+            <td class="py-3.5 px-6 text-xs text-slate-600">${r.Phone}</td>
+            <td class="py-3.5 px-6"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-[#1E3A8A]">${r.Shift}</span></td>
+            <td class="py-3.5 px-6 text-right">${actions('staff', r.Staff_ID, r)}</td>
+          </tr>
+        `).join('');
+        ge('dash-staff').textContent = data.length;
+        lucide.createIcons();
+      } catch (e) {}
+    }
+
+    async function loadAlerts() {
+      try {
+        const data = await api('GET', '/alerts');
+        ge('bodyAlerts').innerHTML = data.map(r => {
+          const badgeClass = r.Status === 'Active'
+            ? 'bg-rose-50 text-[#EB6A6A]'
+            : r.Status === 'Resolved'
+              ? 'bg-emerald-50 text-emerald-700'
+              : 'bg-amber-50 text-amber-700';
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition-colors">
+              <td class="py-3.5 px-5 font-mono text-xs font-semibold text-slate-600">${r.Alert_ID}</td>
+              <td class="py-3.5 px-5 font-mono text-xs font-bold text-[#1E3A8A]">${r.Room_ID}</td>
+              <td class="py-3.5 px-5 font-medium text-slate-700">${r.Alert_Type}</td>
+              <td class="py-3.5 px-5 text-slate-600">${r.Message}</td>
+              <td class="py-3.5 px-5 text-xs text-slate-500">${r.Alert_Date ? r.Alert_Date.substring(0, 10) : ''}</td>
+              <td class="py-3.5 px-5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeClass}">${r.Status}</span></td>
+              <td class="py-3.5 px-5 text-right">${actions('alert', r.Alert_ID, r)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const active = data.filter(r => r.Status === 'Active').length;
+        ge('alertBadge').textContent = active;
+        ge('topBellDot').style.display = active > 0 ? 'block' : 'none';
+
+        const recent = data.slice(0, 3);
+        ge('dashAlerts').innerHTML = recent.length ? recent.map(r => {
+          const dotColor = r.Status === 'Active' ? 'bg-[#EB6A6A]' : r.Status === 'Resolved' ? 'bg-emerald-500' : 'bg-amber-500';
+          const badgeClass = r.Status === 'Active' ? 'bg-rose-50 text-[#EB6A6A]' : r.Status === 'Resolved' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700';
+          return `
+            <div class="px-6 py-4 flex items-start gap-3.5 hover:bg-slate-50/60 transition-colors">
+              <span class="w-2.5 h-2.5 rounded-full ${dotColor} mt-1.5 shrink-0"></span>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-semibold text-slate-800">${r.Message}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5 font-mono">Room ${r.Room_ID} · ${r.Alert_Type}</div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeClass} shrink-0">${r.Status}</span>
+            </div>
+          `;
+        }).join('') : '<div class="p-6 text-xs text-slate-400">No active alerts</div>';
+
+        lucide.createIcons();
+      } catch (e) {}
+    }
+
+    async function loadLeaves() {
+      try {
+        const data = await api('GET', '/leaves');
+        ge('bodyLeaves').innerHTML = data.map(r => {
+          const badgeClass = r.Status === 'Approved'
+            ? 'bg-emerald-50 text-emerald-700'
+            : r.Status === 'Rejected'
+              ? 'bg-rose-50 text-[#EB6A6A]'
+              : 'bg-amber-50 text-amber-700';
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition-colors">
+              <td class="py-3.5 px-5 font-mono text-xs font-semibold text-slate-600">${r.Leave_ID}</td>
+              <td class="py-3.5 px-5 font-mono text-xs font-bold text-[#1E3A8A]">${r.Registration_Number}</td>
+              <td class="py-3.5 px-5 text-xs text-slate-600">${r.From_Date ? r.From_Date.substring(0, 10) : ''}</td>
+              <td class="py-3.5 px-5 text-xs text-slate-600">${r.To_Date ? r.To_Date.substring(0, 10) : ''}</td>
+              <td class="py-3.5 px-5 text-slate-600">${r.Reason}</td>
+              <td class="py-3.5 px-5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeClass}">${r.Status}</span></td>
+              <td class="py-3.5 px-5 text-right">${actions('leave', r.Leave_ID, r)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const pending = data.filter(r => r.Status === 'Pending');
+        ge('dashLeaves').innerHTML = pending.slice(0, 5).map(r => `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-3 px-5 font-mono font-semibold text-[#1E3A8A]">${r.Registration_Number}</td>
+            <td class="py-3 px-5 text-slate-500">${r.From_Date ? r.From_Date.substring(0, 10) : ''} → ${r.To_Date ? r.To_Date.substring(0, 10) : ''}</td>
+            <td class="py-3 px-5 text-right"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700">Pending</span></td>
+          </tr>
+        `).join('') || '<tr><td colspan="3" class="py-6 px-5 text-center text-slate-400">No pending leave requests</td></tr>';
+
+        lucide.createIcons();
+      } catch (e) {}
+    }
+
+    async function loadDashStats() {
+      try {
+        const res = await api('GET', '/stats');
+        ge('dash-students').textContent = res.students;
+        ge('dash-rooms').textContent = res.rooms;
+      } catch (e) {}
+    }
+
+    async function loadDashBlocks() {
+      try {
+        const data = await api('GET', '/blocks');
+        ge('dashBlocks').innerHTML = data.map((b, idx) => {
+          const blockRooms = STATE.rooms.filter(r => String(r.Block_ID) === String(b.Block_ID));
+          const totalCap = blockRooms.reduce((acc, r) => acc + (Number(r.Capacity) || 0), 0);
+          const roomIds = new Set(blockRooms.map(r => String(r.Room_ID)));
+          const occCount = STATE.students.filter(s => roomIds.has(String(s.Room_ID))).length;
+          const pct = totalCap > 0 ? Math.min(100, Math.round((occCount / totalCap) * 100)) : (idx === 0 ? 74 : 62);
+
+          return `
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <div>
+                  <span class="font-bold text-slate-800">${b.Block_Name}</span>
+                  <span class="text-slate-400 ml-1.5">· Warden: ${b.Warden_Name}</span>
+                </div>
+                <span class="font-mono font-semibold text-[#1E3A8A]">${pct}%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full rounded-full ${idx % 2 === 0 ? 'bg-[#1E3A8A]' : 'bg-[#EB6A6A]'} transition-all duration-700" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('') || '<div class="text-xs text-slate-400">No blocks configured</div>';
+      } catch (e) {}
+    }
+
+    async function refreshAll() {
+      await loadBlocks();
+      await loadStudents();
+      await loadAppliances();
+      await loadRooms();
+      await loadVisitors();
+      await loadUsage();
+      await loadBills();
+      await loadPayments();
+      await loadComplaints();
+      await loadStaff();
+      await loadAlerts();
+      await loadLeaves();
+      await loadDashStats();
+      await loadDashBlocks();
+      lucide.createIcons();
+    }
+
+    /* ── INITIAL BOOTSTRAP ── */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderElectricityChart();
+      navigate('dashboard');
+      refreshAll();
+    });
+  </script>
 </body>
 </html>
